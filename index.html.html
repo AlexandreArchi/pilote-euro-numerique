@@ -1,0 +1,966 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pilote euro numérique BPCE (Copy)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap">
+<style>
+/* Layout: one phone-sized app, centered on desktop; colored bands span the width with inset gutters. Deliberately single light theme (bank app). */
+:root{
+  --brand:#581D74; --brand-strong:#3E1352; --brand-soft:#EDEAF8;
+  --de:#003299; --de-soft:#E6ECFA; --off:#003299; --off-soft:#E6ECFA; --cc:#581D74; --cc-soft:#EDEAF8;
+  --bg:#F9F9FB; --surface:#FFFFFF; --border:#DDDDE3; --desk:#E7E4EE;
+  --fg:#333333; --fg2:#5F5F66; --on-brand:#FFFFFF;
+  --ok:#1E7B4C; --ok-soft:#E6F4EC; --warn:#9A4F00; --warn-soft:#FFF3E0; --danger:#C62828; --danger-soft:#FDECEC;
+  --font:'Ubuntu','Segoe UI',Roboto,Arial,sans-serif;
+  --linked:#F7EEFA;
+  color-scheme: light;
+}
+html,body{height:100%}
+body{background:var(--desk);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.4;display:flex;justify-content:center;align-items:center;gap:28px}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--de);outline-offset:2px;border-radius:8px}
+.phone{color:var(--fg);position:relative;width:100%;max-width:400px;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:600px){.phone{height:min(860px,calc(100% - 32px));border-radius:36px;box-shadow:0 20px 60px rgba(40,10,60,.25);border:10px solid #1d1a22}}
+.screen{flex:1;display:flex;flex-direction:column;min-height:0}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.appbar{display:flex;align-items:center;gap:8px;min-height:56px;padding-block:4px}
+.appbar h1{font-size:17px;font-weight:500;margin:0;flex:1}
+.iconbtn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;margin-left:-8px;flex:none}
+.iconbtn:hover{background:rgba(0,0,0,.05)}
+.content{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-block:8px 20px;min-height:0}
+.actions{display:flex;flex-direction:column;gap:6px;padding-block:12px 20px;background:var(--bg)}
+h2.t{font-size:24px;line-height:30px;font-weight:700;margin:0;text-wrap:balance}
+h3.t{font-size:19px;line-height:25px;font-weight:700;margin:0;text-wrap:balance}
+.center{text-align:center}.muted{color:var(--fg2)}
+.cap{font-size:13px;line-height:18px}.capm{font-size:13px;line-height:18px;font-weight:500}.b{font-weight:500}
+.num,.amtxl,.amtm{font-variant-numeric:tabular-nums}
+.amtxl{font-size:34px;line-height:40px;font-weight:700}.amtm{font-size:20px;line-height:24px;font-weight:700}
+.btn{height:52px;border-radius:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 16px}
+.btn.primary{background:var(--brand);color:var(--on-brand)}.btn.primary:hover{background:var(--brand-strong)}
+.btn.de{background:var(--de);color:#fff}
+.btn.secondary{border:1.5px solid var(--brand);color:var(--brand);background:var(--surface)}
+.btn.link{color:var(--brand);height:44px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;min-width:0}.grow{flex:1;min-width:0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kv{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.kv>:last-child{text-align:right;font-weight:500}
+.bubble{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;flex:none}
+.hero{width:84px;height:84px;border-radius:999px;display:grid;place-items:center;margin:16px auto 4px}
+.banner{display:flex;gap:10px;padding:12px;border-radius:12px;font-size:13px;line-height:18px;align-items:flex-start}
+.banner svg{flex:none}
+.b-info{background:var(--de-soft)}.b-warn{background:var(--warn-soft)}.b-ok{background:var(--ok-soft)}.b-err{background:var(--danger-soft)}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;font-weight:500}
+.field input{height:52px;border:1px solid var(--border);border-radius:12px;padding:0 16px;background:var(--surface);width:100%}
+.field input:focus{outline:none;border:2px solid var(--brand);padding:0 15px}
+.field.err input{border:2px solid var(--danger);padding:0 15px}
+.field .help{font-size:13px;color:var(--fg2)}.field.err .help{color:var(--danger)}.field .help.ok{color:var(--ok)}
+.progress{display:flex;gap:4px}.progress i{flex:1;height:4px;border-radius:2px;background:var(--border)}.progress i.on{background:var(--brand)}
+.toggle{display:flex;gap:12px;align-items:center;padding-block:10px;text-align:left;width:100%}
+.switch{width:48px;height:28px;border-radius:14px;background:var(--border);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle[aria-checked="true"] .switch{background:var(--brand)}.toggle[aria-checked="true"] .switch::after{left:23px}
+.sep{height:1px;background:var(--border)}
+.tabbar{display:flex;justify-content:space-between;align-items:flex-start;background:var(--surface);border-top:1px solid var(--border);padding-top:6px;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--fg2);padding:6px 4px;min-width:60px}
+.tab.on{color:var(--brand);font-weight:500}.tab.on.de{color:var(--de)}
+.tab.send{color:var(--de);font-weight:500}.tab.send .fab{width:48px;height:48px;border-radius:999px;background:var(--de);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,50,153,.3);margin-top:-2px}
+.sec{border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sec.cc{background:var(--cc-soft)}.sec.de{background:var(--de-soft)}
+.pocket{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-align:left;width:100%}
+.pocket.sel{border:2px solid var(--de);padding:11px 13px}
+.gauge{height:6px;border-radius:3px;background:var(--de-soft);overflow:hidden}.gauge i{display:block;height:100%;background:var(--de);border-radius:3px}
+.gauge.off{background:var(--off-soft)}.gauge.off i{background:var(--off)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500}
+.tx{display:flex;align-items:center;gap:12px;padding-block:10px;width:100%;text-align:left}
+.date{font-size:12px;font-weight:500;color:var(--fg2);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.option{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--border);text-align:left;width:100%}
+.option[disabled]{opacity:.5;cursor:not-allowed}
+.big{display:flex;gap:14px;align-items:center;padding:18px 16px;border-radius:16px;background:var(--de);color:#fff;text-align:left;width:100%}
+.big .bubble{background:rgba(255,255,255,.15)}
+.dots{display:flex;justify-content:center;gap:16px;padding-top:8px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--border)}.dots i.on{background:var(--brand)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keypad button{height:50px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:20px;font-weight:500}
+.keypad button.small{font-size:13px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--de-soft)}
+.seg button{flex:1;padding:10px;border-radius:9px;color:var(--fg2)}.seg button.on{background:var(--surface);color:var(--de);font-weight:500}
+.ft{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);text-align:left;width:100%}
+.recents{display:flex;gap:14px;overflow-x:auto;padding-bottom:2px}
+.recents button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;flex:none}
+.avatar{width:52px;height:52px;border-radius:999px;background:var(--de-soft);color:var(--de);display:grid;place-items:center;font-weight:500}
+.toast{position:absolute;left:12px;right:12px;top:12px;background:var(--surface);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;z-index:30;transform:translateY(-140%);transition:transform .25s ease}
+.toast.show{transform:translateY(0)}
+.toast{pointer-events:none}
+.demo{border:1.5px dashed var(--fg2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.demo .tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+.dchip{font-size:13px;font-weight:500;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);text-align:left}
+.sheet-bg{position:absolute;inset:0;background:rgba(20,16,28,.5);z-index:20;display:flex;align-items:flex-end}
+.sheet{background:var(--bg);width:100%;border-radius:20px 20px 0 0;padding:12px 16px max(24px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-height:85%;overflow-y:auto}
+.sheet>*{flex-shrink:0}.sheet>.btn:last-child{position:sticky;bottom:0;box-shadow:0 -8px 12px var(--bg)}
+.grip{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 4px}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:20;display:grid;place-items:center}
+.authbox{background:var(--surface);border-radius:24px;padding:24px;width:280px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.scan{height:260px;border-radius:16px;background:#1d1a22;position:relative;display:grid;place-items:center}
+.scan i{position:absolute;width:44px;height:44px;border-color:#fff;border-style:solid}
+.scan .a{top:40px;left:70px;border-width:4px 0 0 4px}.scan .b{top:40px;right:70px;border-width:4px 4px 0 0}.scan .c{bottom:40px;left:70px;border-width:0 0 4px 4px}.scan .d{bottom:40px;right:70px;border-width:0 4px 4px 0}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.netpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px}
+.dpanel{width:300px;max-height:min(860px,calc(100% - 32px));overflow-y:auto;background:var(--surface);border-radius:20px;box-shadow:0 10px 40px rgba(40,10,60,.15);padding:16px;display:flex;flex-direction:column;gap:14px}
+.dpanel h2{font-size:16px;margin:0}.dpanel h3{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2);margin:0}
+.dpanel .grp{display:flex;flex-direction:column;gap:6px}
+.dpanel a.dbtn.fb{text-decoration:none;background:#1f7a4d;border-color:#1f7a4d}
+.dbtn{font-size:13px;font-weight:500;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);text-align:left;display:flex;gap:8px;align-items:center}
+.dbtn:hover:not([disabled]){border-color:var(--brand)}
+.dbtn.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dbtn.main.alt{background:var(--de);border-color:var(--de)}
+.dbtn[disabled]{opacity:.4;cursor:not-allowed}
+.dwhere{font-size:12px;color:var(--fg2)}
+#demoFab{display:none;position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:50;background:#1d1a22;color:#fff;border-radius:999px;padding:10px 14px;font-size:13px;font-weight:500;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+@media (max-width:899px){
+ .dpanel{display:none;position:fixed;inset:auto 0 0 0;width:auto;max-height:75%;border-radius:20px 20px 0 0;z-index:60;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+ .dpanel.open{display:flex}
+ #demoFab{display:block}
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding-block:14px 4px}
+.logo{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--brand);line-height:1.1}
+.logo img{width:34px;height:34px;display:block}
+.avatarbtn{width:40px;height:40px;border-radius:999px;border:1.5px solid var(--de);display:grid;place-items:center;color:var(--de)}
+.bell{position:relative;width:40px;height:40px;display:grid;place-items:center}
+.bell .dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--danger);border:2px solid var(--bg)}
+.total{font-size:44px;line-height:50px;font-weight:700;color:var(--de);font-variant-numeric:tabular-nums}
+.idline{font-size:14px;color:var(--fg2);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.idline button{color:var(--de);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.h2s{font-size:18px;font-weight:500;margin:0}
+.pockets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk{background:var(--de-soft);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;text-align:left;position:relative}
+.pk.sel{box-shadow:inset 0 0 0 2px var(--de)}
+.pk .amt{font-size:24px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:6px}
+.pk .gauge{background:var(--surface);border:1px solid var(--border);height:8px;border-radius:4px}
+.pk .gauge i{background:var(--de)}
+
+.qround{display:flex;justify-content:space-around;gap:8px}
+.qround button{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500;min-width:84px}
+.qround .c{width:60px;height:60px;border-radius:999px;background:var(--de);display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,50,153,.25)}
+.linked{display:flex;align-items:center;gap:12px;background:var(--cc-soft);border-radius:18px;padding:16px;text-align:left;width:100%}
+.letter{width:40px;height:40px;border-radius:999px;background:var(--de-soft);color:var(--de);display:grid;place-items:center;font-weight:700;flex:none}
+.txlist .tx{border-bottom:1px solid var(--border)}.txlist .tx:last-child{border-bottom:0}
+.content>*,.actions>*{flex-shrink:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.inwrap{position:relative}.inwrap input{padding-right:52px!important}.inwrap .unit{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:500;color:var(--fg2);pointer-events:none}
+.hm{--acc:var(--de);--acc-soft:var(--de-soft)}.hm.cc{--acc:var(--cc);--acc-soft:var(--cc-soft)}
+.hm .logo{background:none;border:none;padding:0;text-align:left}
+.hseg{display:flex;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}
+.hseg button{flex:1;padding:11px 8px;border-radius:999px;font-weight:500;font-size:15px;color:var(--fg2);transition:background .25s,color .25s}
+.hseg button.on{background:var(--acc);color:#fff}
+.hm .qround{justify-content:space-between}.hm .qround .c{background:var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.hm .pk{border:none;width:100%}
+.ccbal{background:var(--cc-soft);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.hswipe{touch-action:pan-y;display:flex;flex-direction:column;gap:10px;animation:hfade .25s}
+@keyframes hfade{from{opacity:.4;transform:translateX(8px)}to{opacity:1;transform:none}}
+.phone.calm .hswipe{animation:none}
+.bk-id{font-size:12px;color:var(--fg2);letter-spacing:.02em}
+.hm .qround button[disabled]{opacity:.38}.hm .qround.three{justify-content:space-around}
+.payA{align-items:stretch;gap:14px;text-align:center}.payA>.t,.payA>p{align-self:center}
+.paywave{position:relative;width:210px;height:210px;margin:24px auto 8px;display:grid;place-items:center}
+.paywave span{position:absolute;border-radius:50%;display:grid;place-items:center}
+.paywave .r3{inset:0;background:var(--de-soft);animation:pw 2s ease-out infinite}.paywave .r2{inset:26px;background:color-mix(in srgb,var(--de) 16%,var(--de-soft))}.paywave .r1{inset:52px;background:var(--de)}
+@keyframes pw{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.08);opacity:.35}}
+.phone.calm .paywave .r3{animation:none}
+.bk{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--bg);color:var(--fg)}
+.bk-body{align-items:center;text-align:center;gap:6px;padding-top:8px}
+.bk-top{align-self:flex-start;font-size:24px;font-weight:700;padding-top:12px;margin-bottom:4px}
+.bk-end{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--fg);padding:6px 10px;border-radius:12px}
+.bk-end:focus-visible{outline:2px solid var(--de)}
+.bk-lab{font-size:12px;color:var(--fg2);text-transform:uppercase;letter-spacing:.08em}
+.bk-name{font-size:24px;font-weight:500;display:flex;align-items:center;gap:4px;color:var(--fg)}
+.bk-sub{font-size:13px;color:var(--fg2)}.bk-sub b{color:var(--fg)}
+.bk-amt{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px}
+.bk-amt input{font-size:44px;line-height:52px;font-weight:700;text-align:right;border:none;background:transparent;width:4.6ch;padding:0;color:var(--fg);font-variant-numeric:tabular-nums;caret-color:var(--de)}
+.bk-amt input::placeholder{color:var(--border)}.bk-amt input:focus{outline:none;border-bottom:2px solid var(--de)}
+.bk-amt .tunit{font-size:30px;font-weight:700;color:var(--fg2)}.bk-amt .help{font-size:13px;color:var(--fg2)}.bk-amt.err .help,.bk-amt.err input{color:var(--danger)}
+.bk-max{font-size:13px;font-weight:500;color:var(--de);text-decoration:underline;padding:4px}
+.bk-more{font-size:13px;color:var(--fg2);text-decoration:underline;padding:6px;margin-top:2px}
+.bk .track{width:100%;margin:6px 0}
+.bk .track .rail{width:72px;border-radius:36px;background:linear-gradient(180deg,rgba(0,50,153,.05),rgba(0,50,153,.12))}
+.bk .track .fill{background:var(--de);opacity:.16;border-radius:36px}
+.bk .track .arr{color:var(--fg2);opacity:.6}.bk .track.ready .arr{color:var(--de);opacity:1}
+.bk .track .coin{width:64px;height:64px;margin-left:-32px;top:4px;background:var(--border)}
+.bk .track.ready .coin{background:var(--de);box-shadow:0 8px 22px rgba(0,50,153,.35)}
+.bk .track.done .coin{background:var(--ok)}
+.bk .trswap{left:calc(50% + 56px);background:var(--surface);border:1px solid var(--border);border-radius:50%;display:grid;place-items:center}
+.bk-amt .amtsq{display:inline-flex;align-items:baseline;justify-content:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:6px 18px;cursor:text;min-width:150px}
+.bk-amt.empty .amtsq,.bk-amt .amtsq:focus-within{border:2px solid var(--de);padding:5.5px 17.5px;box-shadow:0 0 0 4px var(--de-soft)}
+.bk-amt.err .amtsq{border:2px solid var(--danger);box-shadow:0 0 0 4px var(--danger-soft)}
+.bk-amt input.amtin{width:3.6ch;font-size:44px;line-height:52px;text-align:right;border:none!important;background:transparent;padding:0;outline:none}
+.bk-amt .amtsq .tunit{font-size:28px}
+.trx{align-items:stretch;text-align:center;gap:10px}
+.trend{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 14px;border-radius:16px;background:var(--de-soft);width:100%}.trend.cc{background:var(--cc-soft)}
+.tramt{display:flex;flex-direction:column;align-items:center;gap:2px}.tramt input{font-size:40px;line-height:48px;font-weight:700;text-align:right;border:none;background:transparent;width:5.2ch;padding:0;color:var(--fg);font-variant-numeric:tabular-nums}.tramt input:focus{outline:none;border-bottom:2px solid var(--de)}.tramt .tunit{font-size:28px;font-weight:700;color:var(--fg2)}.tramt .help{font-size:13px;color:var(--fg2)}.tramt.err .help,.tramt.err input{color:var(--danger)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.track{position:relative;flex:1 1 auto;min-height:150px;display:flex;justify-content:center}
+.track .rail{position:relative;width:64px;height:100%;border-radius:32px;background:var(--de-soft);overflow:hidden}
+.track .fill{position:absolute;left:0;right:0;top:0;height:0;background:var(--de);opacity:.18;border-radius:32px;transition:height .25s}
+.track .arr{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:var(--fg2);opacity:.6}
+.track.ready .arr{color:var(--de);opacity:1;animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+.track .coin{position:absolute;top:4px;left:50%;margin-left:-28px;width:56px;height:56px;border-radius:50%;background:var(--border);color:#fff;display:grid;place-items:center;touch-action:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .2s;z-index:1}
+.track.ready .coin{background:var(--de);box-shadow:0 6px 16px rgba(0,50,153,.35);cursor:grab}
+.track .coin.drag{transition:none;cursor:grabbing}
+.track.done .coin{background:var(--ok)}.track.done .fill{background:var(--ok)}
+.track .cv{font-weight:700;font-size:17px}
+.trswap{position:absolute;left:calc(50% + 52px);top:50%;transform:translateY(-50%);width:40px;height:40px}
+.phone.calm .track .arr{animation:none}
+.trcard{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:var(--de-soft);text-align:left;width:100%}
+.trcard.cc{background:var(--cc-soft)}
+.trmid{display:flex;flex-direction:column;align-items:center;margin:-4px 0}
+.trmid .ln{width:2px;height:10px;background:var(--border)}
+.trchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.trchips .chipbtn{padding:9px 6px;text-align:center}
+.appbar .sub{font-size:13px;color:var(--de);font-weight:500}
+.lowbn{display:flex;flex-direction:column;gap:8px}.lowbn .cta{align-self:flex-start;font-weight:500;color:var(--warn);text-decoration:underline;font-size:13px}
+.selwrap{position:relative}.selwrap select{appearance:none;-webkit-appearance:none;height:52px;width:100%;border:1px solid var(--border);border-radius:12px;padding:0 44px 0 16px;background:var(--surface);color:var(--fg);font:inherit}.selwrap select:focus{outline:none;border:2px solid var(--de);padding-left:15px}.selwrap svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.rfnote{width:100%;min-height:84px;border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface);font:inherit;resize:vertical}
+.chipbtn{font-size:14px;font-weight:500;padding:9px 14px;border-radius:999px;border:1.5px solid var(--de);color:var(--de);background:var(--surface)}
+.chipbtn.on,.chipbtn.strong{background:var(--de);color:#fff}
+.copybtn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;vertical-align:middle}
+.copybtn:hover{background:var(--de-soft)}
+.badge-err{position:absolute;top:10px;right:10px;font-size:11px;font-weight:500;color:var(--danger);background:var(--danger-soft);border-radius:999px;padding:2px 8px;margin-left:6px}
+.pk{position:relative}
+.flowline{position:relative;height:44px;display:grid;place-items:center;margin:-4px 0}
+.flowline .rail{position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed var(--border)}
+.flowline .coin{position:absolute;left:calc(50% - 40px);top:2px;width:22px;height:22px;border-radius:50%;background:var(--de);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;opacity:0}
+.flowline.go .rail{border-color:var(--de)}
+.flowline.go .coin{animation:coin 1.4s ease-in-out infinite}
+@keyframes coin{0%{transform:translateY(-6px);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+.swapb{width:38px;height:38px;background:var(--surface)!important;border:1px solid var(--border);position:relative;z-index:1}
+.aftercard{background:var(--de-soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.aftercard .gauge{background:var(--surface)}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+details.card summary{cursor:pointer;list-style:none}details.card summary::-webkit-details-marker{display:none}
+.phone.dark{--bg:#15131A;--surface:#221F29;--border:#3A3642;--fg:#ECEAF0;--fg2:#B0ACB9;--brand:#C79BE3;--brand-strong:#D9B8EE;--brand-soft:#2F2438;--de:#9DB4FF;--de-soft:#1D2442;--off:#9DB4FF;--off-soft:#1D2442;--cc:#C79BE3;--cc-soft:#2F2438;--ok:#6BD39A;--ok-soft:#173225;--warn:#F2BC70;--warn-soft:#352816;--danger:#FF8F86;--danger-soft:#3B1D1D;--on-brand:#15131A;--linked:#2F2438;color-scheme:dark}
+.phone.dark .btn.de,.phone.dark .chipbtn.on,.phone.dark .chipbtn.strong,.phone.dark .big,.phone.dark .flowline .coin{color:#10162E}
+.phone.large .screen{zoom:1.12}
+.phone.calm *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="phone" id="phone">
+  <div class="screen" id="app"></div>
+  <div id="layer"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<aside class="dpanel" id="demo" aria-label="Panneau de démonstration"></aside>
+<button id="demoFab" aria-controls="demo">Démo</button>
+
+<script>
+(function(){
+const LOGO='data:image/png;base64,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';
+const nf=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
+const eur=n=>nf.format(n).replace(/ /g,' ');
+const deu=n=>eur(n).replace('€','D€');
+const unit=k=>k==='cc'?eur:deu;
+const r2=n=>Math.round(n*100)/100;
+const now=()=>{const d=new Date();return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+const I={
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ back:'<path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ de:'<text x="12" y="16.6" text-anchor="middle" font-family="Ubuntu, Arial, sans-serif" font-weight="700" font-size="14" letter-spacing="-0.4" fill="currentColor">D€</text>',
+ send:'<path d="M4 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ swap:'<path d="M7 7h11l-3-3M17 17H6l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ swapv:'<path d="M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ user:'<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ info:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+ checkc:'<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+ ring:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/>',
+ id:'<rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="11" r="2.2" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 16c.8-1.5 2-2.2 3.5-2.2s2.7.7 3.5 2.2M14 10h4M14 13h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+ face:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 10h.01M15 10h.01M9.5 15c.7.6 1.5 1 2.5 1s1.8-.4 2.5-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V5a1 1 0 0 1 1-1h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ doc:'<rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ qr:'<rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z" stroke="currentColor" stroke-width="1.8"/>',
+ nfc:'<path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>',
+ eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ up:'<path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ down:'<path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ chev:'<path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ chevd:'<path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ settings:'<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+ nonet:'<path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 4-2.5M12 8a14 14 0 0 1 8.5 3.5M2 8.5A15 15 0 0 1 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="20" r="1" fill="currentColor"/>',
+ net:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="20" r="1" fill="currentColor"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ db:'<ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.8"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" stroke="currentColor" stroke-width="1.8"/>',
+ card:'<rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ out:'<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ gauge2:'<path d="M4 17a8 8 0 1 1 16 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17l4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ store:'<path d="M4 9l1.5-5h13L20 9M4 9h16v2a3 3 0 0 1-5.3 2 3 3 0 0 1-5.4 0A3 3 0 0 1 4 11zM5 13v7h14v-7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+};
+const ic=(n,s=24,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color:${c};flex:none">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let seq=1;
+const MO={'janv.':0,'févr.':1,'mars':2,'avr.':3,'mai':4,'juin':5,'juil.':6,'août':7,'sept.':8,'oct.':9,'nov.':10,'déc.':11};
+const tsOf=w=>{if(!w)return Date.now()+seq;if(w==='hier')return Date.now()-864e5+seq;const m=w.match(/^(\d+)\s(\S+)/);if(m&&MO[m[2]]!==undefined){const d=new Date();d.setMonth(MO[m[2]],+m[1]);d.setHours(12);return d.getTime()+seq;}return seq;};
+const mk=(title,sub,amt,when,extra={})=>Object.assign({id:'T'+(seq++),ts:tsOf(when),title,sub,amt,when:when||now(),ref:'DE-'+Math.random().toString(16).slice(2,6).toUpperCase()+'-'+Math.random().toString(16).slice(2,6).toUpperCase()},extra);
+const POCK={cc:{name:'Compte courant',short:'compte courant',icon:'home',col:'var(--cc)',soft:'var(--cc-soft)'},on:{name:'En ligne',short:'En ligne',icon:'net',col:'var(--de)',soft:'var(--de-soft)'},off:{name:'Ce téléphone',short:'Ce téléphone',icon:'phone',col:'var(--de)',soft:'var(--de-soft)'}};
+const CONTACTS=[{i:'MD',n:'Marie Dupont',p:'+33 6 98 76 54 32'},{i:'PB',n:'Paul Bernard',p:'+33 6 11 22 33 44'},{i:'IR',n:'Inès Robert',p:'+33 6 55 44 33 22'},{i:'LM',n:'Lucas Moreau',p:'+33 7 81 20 45 67'}];
+const MERCHANTS=[{n:'Boulangerie Martin',a:12.4},{n:'Supermarché du Port',a:64.9},{n:'Librairie Le Phare',a:180}];
+function fresh(){return {onboarded:false,funded:false,cc:0,on:0,off:0,limit:3000,offLimit:500,rw:true,wf:true,hide:false,def:'on',net:true,alias:true,tos:{},form:{},favs:['send','pay','topup','qr'],dark:false,large:false,calm:false,lang:'fr',bio:true,notif:{pay:true,liq:true,req:true,sec:true},ccBlocked:false,offEnabled:true,offBlocked:false,sched:[],benef:[{n:'Claire Martin · banque habituelle',iban:'FR76 1027 •••• 8812',ok:true}],wire:{b:0,amt:''},cardAmt:'',stmt:'2026-10',stmtFmt:'pdf',np:{step:1,v:''},sq:null,closeOk:false,aliasEdit:false,rf:{},kyc:{photo:'todo',video:'todo'},aliasVal:'',
+ txD:[],txC:[],txOff:[],pin:'',pending:null,sheet:null,
+ send:{amt:'',msg:'',to:'',name:'',mode:'',pocket:null},tr:{from:'cc',to:'on',amt:''},merch:null,last:null,hist:'on'};}
+function funded(){const s=fresh();s.onboarded=s.funded=true;s.cc=1150;s.on=1000;s.off=50;s.txOff=[mk('Chargement','Depuis En ligne',50,'25 oct.')];
+ s.txC=[mk('Charger En ligne','Vers En ligne',-100,'hier'),mk('Virement reçu','Claire Martin · banque habituelle',1250,'28 oct.')];
+ s.txD=[mk('Transfert reçu','Depuis le compte courant',100,'hier'),mk('Boulangerie Martin','Paiement en magasin',-8.6,'hier'),mk('Marie Dupont','Envoi · en ligne',-120,'27 oct.')];
+ return s;}
+let S=fresh();let stack=[{n:'welcome'}];
+const cur=()=>stack[stack.length-1];
+function go(n,p){if(n==='pinchange')S.np={step:1,v:''};stack.push({n,p});closeLayer();render(true);}
+function back(){if(stack.length>1){stack.pop();render(true);}}
+function root(n,p){stack=[{n,p}];closeLayer();render(true);}
+const pocketFor=()=>S.net?S.def:'off';
+
+// ---------- UI helpers ----------
+const appbar=(title,opt={})=>`<div class="appbar pad">${opt.noBack?'':`<button class="iconbtn" data-a="${opt.close?'close':'back'}" aria-label="${opt.close?'Fermer':'Retour'}">${ic(opt.close?'close':'back')}</button>`}<h1>${esc(title)}</h1>${opt.right||(stack.length>2&&!opt.close?`<button class="iconbtn" data-a="root:home" aria-label="Retour à l’accueil">${ic('home',22,'var(--fg2)')}</button>`:'')}</div>`;
+const btn=(label,a,kind='primary',extra='')=>`<button class="btn ${kind}" data-a="${a}" ${extra}>${label}</button>`;
+const banner=(text,kind='info')=>{const m={info:['b-info','info','var(--de)'],warn:['b-warn','info','var(--warn)'],ok:['b-ok','check','var(--ok)'],err:['b-err','info','var(--danger)'],net:['b-warn','nonet','var(--warn)']}[kind];return `<div class="banner ${m[0]}">${ic(m[1],20,m[2])}<div>${text}</div></div>`};
+const hero=(i,c,bg)=>`<div class="hero" style="background:${bg}">${ic(i,42,c)}</div>`;
+const money=n=>S.hide?'••••• €':eur(n);
+const moneyD=n=>S.hide?'••••• D€':deu(n);
+const gauge=(v,max,cls='')=>`<div class="gauge ${cls}"><i style="width:${Math.max(0,Math.min(100,v/max*100))}%"></i></div>`;
+const parse=s=>{const n=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isNaN(n)?0:r2(n)};
+const tabbar=()=>'';
+const netBanner=()=>S.net?'':banner('Pas de réseau. Vos envois se font avec l’argent sur ce téléphone.','net');
+const txRow=(t,space)=>{const pos=t.amt>0;const eur=unit(space);return `<button class="tx" data-a="tx" data-id="${t.id}" data-s="${space}"><span class="bubble" style="background:${pos?'var(--ok-soft)':'var(--brand-soft)'}">${ic(pos?'down':'up',20,pos?'var(--ok)':'var(--brand)')}</span><span class="grow"><span class="b" style="display:block">${esc(t.title)}</span><span class="cap muted">${esc(t.sub)}</span></span><span class="b num" style="color:${pos?'var(--ok)':'var(--fg)'};white-space:nowrap">${pos?'+ ':'− '}${eur(Math.abs(t.amt))}</span></button>`};
+const history=(list,space)=>{if(!list.length)return '<p class="cap muted" style="margin:0">Aucune opération pour l’instant.</p>';let o='',last='';const td=now().split(' · ')[0];for(const t of list){const d=t.when.split(' · ')[0];if(d!==last){o+=`<div class="date">${d===td?'Aujourd’hui':d}</div>`;last=d;}o+=txRow(t,space);}return o;};
+const kv=(a,b,col)=>`<div class="kv"><span class="muted">${a}</span><span${col?` style="color:${col}"`:''}>${b}</span></div>`;
+function toast(title,text,kind='de'){const t=document.getElementById('toast');const col=kind==='err'?'var(--danger)':kind==='ok'?'var(--ok)':'var(--de)';const bg=kind==='err'?'var(--danger-soft)':kind==='ok'?'var(--ok-soft)':'var(--de-soft)';t.innerHTML=`<span class="bubble" style="background:${bg}">${ic(kind==='err'?'info':kind==='ok'?'check':'de',20,col)}</span><div style="flex:1;min-width:0"><div class="capm" style="color:${col}">${title}</div><div class="cap">${text}</div></div>`;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),4200);}
+function vibrate(){try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}
+
+// pocket card (home & Mon D€)
+function pocketCard(key){const p=POCK[key];const on=key==='on';const sel=pocketFor()===key;const v=S[key],max=on?S.limit:S.offLimit;
+ const sub=on?(S.net?'Avec réseau':'Utilisable au retour du réseau'):'Fonctionne sans réseau';
+ const canPick=S.net&&!sel;
+ return `<div class="pocket ${sel?'sel':''}"><div class="row"><span class="bubble" style="width:34px;height:34px;background:${p.soft}">${ic(p.icon,18,p.col)}</span><span class="grow"><span class="b" style="display:block">${on?'En ligne':'Sur ce téléphone'}</span><span class="cap muted">${sub}</span></span><span class="amtm">${money(v)}</span></div>
+ ${gauge(v,max,on?'':'off')}<div class="between"><span class="cap muted num">${money(v)} / ${eur(max)}</span>${sel?`<span class="chip" style="color:var(--de)">${ic('checkc',18,'var(--de)')}Utilisé par défaut</span>`:`<button class="chip" style="color:var(--fg2)" data-a="setdef" data-v="${key}" ${canPick?'':'disabled'}>${ic('ring',18,'var(--fg2)')}Choisir</button>`}</div></div>`;}
+
+// ---------- screens ----------
+const V={};
+// Onboarding (compact)
+const prog=(n,of)=>`<div class="capm" style="color:var(--brand)">Étape ${n} sur ${of}</div><div class="progress">${Array.from({length:of},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+const tos=(k,t,d)=>`<button class="toggle" role="switch" aria-checked="${!!S.tos[k]}" data-a="tos" data-k="${k}"><span class="grow"><span class="b" style="display:block">${t}</span><span class="cap muted">${d}</span></span><span class="switch"></span></button>`;
+const FORM_FIELDS=[['nom','Nom','Martin','',''],['prenom','Prénom','Claire','',''],['tel','Téléphone mobile','+33 6 12 34 56 78','Indicatif pays obligatoire','tel'],['mail','Adresse e-mail','claire.martin@exemple.fr','','email']];
+V.welcome=()=>`<div class="content pad" style="padding-top:28px;gap:18px">
+ <div class="logo"><img src="${LOGO}" alt="" width="34" height="34"><span>BPCE<br><span style="font-weight:500;letter-spacing:0;color:var(--fg2)">Euro numérique</span></span></div>
+ <h2 class="t">Bienvenue sur l’euro numérique avec BPCE</h2><p class="muted" style="margin:0">Expérimentation menée avec la Banque de France. Cette application réunit :</p>
+ ${[['home','var(--cc)','var(--cc-soft)','Un compte courant','Pour alimenter et récupérer vos D€.'],['net','var(--de)','var(--de-soft)','Des D€ en ligne','De l’argent émis par la Banque centrale européenne, comme les espèces.'],['phone','var(--de)','var(--de-soft)','Des D€ sur ce téléphone','Pour payer même sans réseau.']].map(x=>`<div class="row" style="align-items:flex-start"><span class="bubble" style="background:${x[2]}">${ic(x[0],22,x[1])}</span><div class="grow"><div class="b">${x[3]}</div><div class="cap muted">${x[4]}</div></div></div>`).join('')}
+ </div><div class="actions pad">${btn('Ouvrir mon compte','go:info')}${btn('J’ai déjà un compte','go:login','link')}</div>`;
+V.login=()=>{const l=S.lg||(S.lg={step:1,tel:'',code:''});return `${appbar('J’ai déjà un compte')}<div class="content pad" style="gap:12px">
+ <p class="muted" style="margin:0">Vous avez déjà ouvert votre compte euro numérique BPCE, par exemple sur un autre téléphone ? Retrouvez-le avec votre numéro de mobile.</p>
+ ${l.step===1?`<div class="field"><label for="lgtel">Numéro de mobile</label><input id="lgtel" data-in="lgTel" value="${esc(l.tel)}" placeholder="+33 6 …" inputmode="tel" autocomplete="tel"><span class="help">Celui donné à l’ouverture du compte.</span></div>`:
+ `<div class="card" style="gap:4px"><div class="cap muted">Code envoyé par SMS au</div><div class="b">${esc(l.tel)}</div></div><div class="field"><label for="lgcode">Code reçu (6 chiffres)</label><input id="lgcode" data-in="lgCode" value="${esc(l.code)}" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"><span class="help">Dans le prototype, tout code à 6 chiffres fonctionne.</span></div>`}
+ ${banner('L’argent hors ligne d’un ancien téléphone reste sur cet ancien téléphone. Pour le récupérer, déchargez-le avant de changer d’appareil.')}
+ <button class="capm" style="color:var(--brand);text-align:left" data-a="go:help">Besoin d’aide ? FAQ et contact</button>
+ </div><div class="actions pad"><button class="btn primary" data-a="lg-next" id="lgbtn">${l.step===1?'Recevoir un code':'Me connecter'}</button></div>`};
+const infoOk=()=>FORM_FIELDS.every(f=>(S.form[f[0]]||'').trim().length>1);
+V.info=()=>`${appbar('Ouvrir mon compte')}<div class="content pad">${prog(1,4)}<h3 class="t">Vos informations</h3>
+ ${FORM_FIELDS.map(f=>`<div class="field"><label for="f-${f[0]}">${f[1]}</label><input id="f-${f[0]}" data-in="form" data-k="${f[0]}" value="${esc(S.form[f[0]]||'')}" placeholder="${f[0]==='tel'?'+33 6 …':''}" ${f[4]?`inputmode="${f[4]}"`:''} autocomplete="off">${f[3]?`<span class="help">${f[3]}</span>`:''}</div>`).join('')}
+ </div><div class="actions pad"><button class="btn primary" data-a="go:kyc" id="infobtn" ${infoOk()?'':'disabled'}>Continuer</button></div>`;
+const kycTile=(k,icn,title,todo,doing,done)=>{const st=S.kyc[k];return `<button class="option" data-a="kyc-${k}" ${st==='doing'?'disabled':''} style="${st==='done'?'border-color:var(--ok)':''}"><span class="bubble" style="background:${st==='done'?'var(--ok-soft)':'var(--brand-soft)'}">${ic(st==='done'?'check':icn,22,st==='done'?'var(--ok)':'var(--brand)')}</span><span class="grow"><span class="b" style="display:block">${title}</span><span class="cap ${st==='doing'?'pulse':''}" style="color:${st==='done'?'var(--ok)':'var(--fg2)'}">${st==='done'?done:st==='doing'?doing:todo}</span></span>${st==='done'?`<span class="capm" style="color:var(--brand)">Refaire</span>`:ic('chev',18,'var(--fg2)')}</button>`};
+V.kyc=()=>`${appbar('Ouvrir mon compte')}<div class="content pad">${prog(2,4)}<h3 class="t">Vérifions votre identité</h3><p class="muted" style="margin:0">Obligation légale. Comptez 3 minutes.</p>
+ ${kycTile('photo','id','1. Photo de votre pièce d’identité','Toucher pour prendre la photo','Analyse de la photo…','Photo ajoutée · carte d’identité recto verso')}
+ ${kycTile('video','face','2. Courte vidéo de votre visage','Toucher pour enregistrer (5 s)','Enregistrement en cours…','Vidéo ajoutée')}
+ ${banner('Vos données servent uniquement à vérifier votre identité. Elles sont conservées selon la réglementation.')}</div>
+ <div class="actions pad">${btn('Envoyer pour vérification','go:cg','primary',S.kyc.photo==='done'&&S.kyc.video==='done'?'':'disabled')}</div>`;
+V.cg=()=>`${appbar('Ouvrir mon compte')}<div class="content pad">${prog(3,4)}<h3 class="t">Vos conditions</h3><p class="muted" style="margin:0">L’ouverture du D€ n’est pas conditionnée à la souscription d’autres services.</p>
+ <div class="card" style="gap:0">${tos('a','Conditions du compte courant','Lire le document (PDF)')}<div class="sep"></div>${tos('b','Conditions du compte D€','Lire le document (PDF)')}<div class="sep"></div>${tos('c','Politique de confidentialité','Lire le document (PDF)')}</div>
+ </div><div class="actions pad">${btn('J’accepte','go:alias','primary',S.tos.a&&S.tos.b&&S.tos.c?'':'disabled')}</div>`;
+const aliasOk=v=>!v||/^\+\d{2}[\d\s]{8,14}$/.test(v.trim());
+V.alias=()=>`${appbar('Ouvrir mon compte')}<div class="content pad">${prog(4,4)}<h3 class="t">Paramétrez votre compte euro numérique</h3>
+ <p class="muted" style="margin:0">Vous pourrez modifier ces choix à tout moment dans Profil.</p>
+ <div class="card" style="gap:0"><div class="cap muted" style="padding-top:2px">Compte lié : compte courant FR76 •••• 4521</div>
+ ${sw('rw','Complément automatique','Si votre solde ne suffit pas au moment de payer, la différence est prélevée sur votre compte courant.')}<div class="sep"></div>
+ ${sw('wf','Déversement automatique','Si un paiement reçu vous fait dépasser votre plafond, l’excédent est versé automatiquement sur votre compte courant.')}</div>
+ <div class="card" style="gap:8px"><div class="b">Recevoir des D€ avec votre numéro <span class="cap muted">(facultatif)</span></div>
+ <div class="cap muted">Ce numéro devient votre <b>alias</b> : vos proches l’utilisent pour vous envoyer des D€, sans connaître votre identifiant de compte. Plus tard, une adresse e-mail pourra aussi servir d’alias.</div>
+ <div class="field" id="falias"><label for="aliasin">Numéro de téléphone</label><input id="aliasin" data-in="alias" value="${esc(S.aliasVal||'')}" placeholder="+33 6 …" inputmode="tel" autocomplete="off"><span class="help" id="aliash">Indicatif pays obligatoire. Jamais utilisé à des fins commerciales.</span></div>${(S.form.tel||'').trim()&&S.aliasVal!==S.form.tel?`<button class="chipbtn" style="align-self:flex-start" data-a="alias-usetel">${ic('phone',16,'var(--de)')} Utiliser mon numéro : ${esc(S.form.tel)}</button>`:''}</div>
+ </div><div class="actions pad"><button class="btn primary" data-a="finish-setup" id="aliasbtn">Valider et terminer</button></div>`;
+V.opened=()=>`<div class="content pad" style="padding-top:20px">${hero('check','var(--ok)','var(--ok-soft)')}<h3 class="t center">Vos comptes sont ouverts</h3>
+ <div class="card">${copyLine('IBAN du compte courant','FR76 3000 7999 9912 3456 7845 21')}${copyLine('Identifiant D€ (DEAN)','EU89 3704 0044 0532 0130 01')}<div class="cap muted" style="margin-top:-4px">Votre DEAN est l’identifiant de votre compte D€. Vous pouvez le donner à quelqu’un pour qu’il vous envoie des D€, notamment si vous n’avez pas d’alias.</div>${S.alias?`<div><div class="cap muted">Alias</div><div class="b">${esc(S.aliasVal)}</div></div>`:''}</div>
+ ${banner('Dernière étape conseillée : définir l’app comme app de paiement sans contact par défaut, pour qu’elle s’ouvre à l’approche d’un terminal.')}
+ </div><div class="actions pad">${btn('Définir par défaut et continuer','finish-onb')}${btn('Plus tard','finish-onb','link')}</div>`;
+const copyLine=(k,v)=>`<div class="row"><div class="grow"><div class="cap muted">${k}</div><div class="b num" style="word-break:break-all">${v}</div></div><button class="iconbtn" data-a="copy" data-v="${v}" aria-label="Copier ${k}">${ic('copy',20,'var(--brand)')}</button></div>`;
+
+// Home (D€ first, linked account secondary)
+const allRecent=()=>[...S.txD.map(t=>({...t,sp:'on'})),...S.txOff.map(t=>({...t,sp:'off'}))].sort((x,y)=>y.ts-x.ts);
+const opRow=t=>{const pos=t.amt>0;const isTr=/Transfert|Chargement|Depuis|Vers|Complément/.test(t.title+t.sub);const d=t.when.split(' · ')[0];const td=now().split(' · ')[0];
+ return `<button class="tx" data-a="tx" data-id="${t.id}" data-s="${t.sp}"><span class="letter">${isTr?ic('swapv',18,'var(--de)'):esc(t.title.charAt(0).toUpperCase())}</span><span class="grow"><span style="display:block;font-size:16px">${esc(t.title)}</span><span class="cap muted">${d===td?'Aujourd’hui':d} · ${t.sp==='off'?'ce téléphone':'en ligne'}</span></span><span class="b num" style="font-size:16px;color:${pos?'var(--ok)':'var(--fg)'};white-space:nowrap">${pos?'+ ':'− '}${eur(Math.abs(t.amt))}</span></button>`};
+V.home=()=>{const empty=!S.funded&&S.cc===0;const k=pocketFor();const rec=allRecent().slice(0,4);
+ const pk=(key)=>{const on=key==='on';const v=S[key],max=on?S.limit:S.offLimit;const sel=k===key;
+  return `<button class="pk ${sel?'sel':''}" data-a="pocket-tap" data-v="${key}"><span class="row" style="gap:8px">${ic(on?'net':'nonet',20,'var(--de)')}<span class="b" style="font-size:16px">${on?'En ligne':'Hors ligne'}</span></span><span class="cap muted" style="min-height:18px">${on?(S.net?'Avec réseau':'Au retour du réseau'):'Ce téléphone'}</span><span class="amt">${money(v)}</span>${gauge(v,max)}<span class="cap muted">Plafond ${eur(max)}</span>${sel?`<span class="chip" style="color:var(--de)">${ic('checkc',16,'var(--de)')}Par défaut</span>`:`<span class="chip muted">${ic('ring',16,'var(--fg2)')}Choisir</span>`}</button>`};
+ return `<div class="content pad" style="gap:16px;padding-top:0">
+ <div class="topbar"><div class="logo"><img src="${LOGO}" alt="" width="34" height="34"><span>BPCE<br><span style="font-weight:500;letter-spacing:0;color:var(--fg2)">Euro numérique</span></span></div><div class="row" style="gap:8px"><button class="bell" data-a="notifs" aria-label="Notifications (1 nouvelle)">${ic('bell',24,'var(--fg)')}<span class="dot"></span></button><button class="avatarbtn" data-a="tab" data-t="profile" aria-label="Profil">${ic('user',22)}</button></div></div>
+ ${netBanner()}
+ <div><div class="between"><h2 class="t" style="font-weight:500;font-size:26px">Mon euro numérique</h2><button class="iconbtn" data-a="hide" aria-label="${S.hide?'Afficher':'Masquer'} les soldes">${ic(S.hide?'eyeoff':'eye',22,'var(--fg2)')}</button></div>
+ <div class="total">${moneyD(S.on+S.off)}</div>
+ <div class="idline">DEAN : ${S.showDean?'EU89 3704 0044 0532 0130 01':'EU89 •••• 0101'} <button data-a="dean">${S.showDean?'Masquer':'Voir'}</button></div>
+ <div class="idline">Alias : ${S.alias===false?'aucun':esc(S.aliasVal||'+33 6 12 34 56 78')} <button data-a="alias-edit">${S.alias===false?'Ajouter':'Modifier'}</button></div></div>
+ <div style="display:flex;flex-direction:column;gap:10px"><h3 class="h2s">Poches</h3><div class="pockets">${pk('on')}${pk('off')}</div></div>
+ <div class="qround"><button data-a="start-send"><span class="c">${ic('up',24,'#fff')}</span>Envoyer des D€</button><button data-a="go:payready"><span class="c">${ic('nfc',24,'#fff')}</span>Payer en D€</button><button data-a="transfer-from" data-v="cc"><span class="c">${ic('db',24,'#fff')}</span>Alimenter</button></div>
+ <div style="display:flex;flex-direction:column;gap:10px"><h3 class="h2s">Compte euro lié</h3>
+ <button class="linked" data-a="go:cc"><span class="bubble" style="width:40px;height:40px;background:var(--surface)">${ic('home',20,'var(--cc)')}</span><span class="grow"><span class="b" style="display:block;font-size:17px">Compte courant</span><span class="cap muted">FR76 •••• •••• 4521</span></span><span class="amtm" style="color:var(--cc)">${money(S.cc)}${S.net?'':'*'}</span>${ic('chev',20,'var(--fg)')}</button>
+ ${empty?banner('Votre compte courant est vide. Faites un virement depuis votre banque habituelle pour alimenter vos D€.','warn')+btn('Voir mon RIB','go:rib','secondary'):''}${S.net?'':'<div class="cap muted">* Dernier solde connu</div>'}</div>
+ <div style="display:flex;flex-direction:column;gap:4px"><div class="between"><h3 class="h2s">Dernières opérations</h3><button class="b" style="color:var(--de);font-size:16px" data-a="tab" data-t="ops">Tout voir</button></div>
+ <div class="txlist">${rec.length?rec.map(opRow).join(''):'<p class="cap muted">Aucune opération pour l’instant.</p>'}</div></div>
+ </div>${tabbar('home')}`};
+V.payready=()=>{const p=pocketFor();const pk=POCK[p];return `${appbar('Payer',{close:true})}<div class="content pad payA">${netBanner()}
+ <div class="paywave" aria-hidden="true"><span class="r3"></span><span class="r2"></span><span class="r1">${ic('nfc',44,'#fff')}</span></div>
+ <h2 class="t center" style="font-size:24px;line-height:30px">Approchez votre téléphone du terminal</h2>
+ <p class="muted center" style="margin:0">Le commerçant saisit le montant. Vous le validerez à l’écran.</p>
+ <div style="flex:1"></div>
+ <button class="ft" style="background:${pk.soft};border-color:transparent" data-a="pick-default">${ic(pk.icon,22,pk.col)}<div class="grow"><div class="cap muted">Payer avec</div><div class="b">${pk.name} · ${deu(S[p])}</div><div class="cap muted">${p==='on'?'Complément automatique '+(S.rw?'activé':'désactivé'):'Fonctionne sans réseau'}</div></div><span class="capm" style="color:${pk.col}">${S.net?'Changer':''}</span></button>
+ <p class="cap muted center" style="margin:0">Sans réseau, le paiement utilise automatiquement Ce téléphone.</p>
+ </div>`};
+const demoPanel=()=>`<div class="demo"><span class="tag">Simulation pilote</span>
+ <div class="cap muted">Approcher le téléphone d’un terminal de commerçant :</div>
+ <div class="row" style="flex-wrap:wrap;gap:8px">${MERCHANTS.map((m,i)=>`<button class="dchip" data-a="merchant" data-i="${i}">${ic('store',16)} ${m.n} · ${eur(m.a)}</button>`).join('')}</div>
+ <button class="toggle" role="switch" aria-checked="${!S.net}" data-a="net"><span class="grow"><span class="b" style="display:block">Couper le réseau</span><span class="cap muted">Simule un téléphone hors ligne (train, sous-sol…)</span></span><span class="switch"></span></button></div>`;
+V.what=()=>`${appbar('Le D€')}<div class="content pad"><h3 class="t">De l’argent public, comme les espèces</h3>
+ ${[['D€ en ligne',`Émis par la Banque centrale européenne. Plafond de ${eur(S.limit)} (expérimentation).`],['Sur ce téléphone',`Un porte-monnaie gardé sur l’appareil pour payer sans réseau. Plafond ${eur(S.offLimit)}.`],['Complément automatique','Si votre D€ en ligne ne suffit pas, le reste est pris sur votre compte courant.'],['Reversement au-delà du plafond','Si vous recevez plus que le plafond, l’excédent part sur votre compte courant.'],['DEAN','L’identifiant de votre compte D€, l’équivalent d’un IBAN.']].map(x=>`<div class="card" style="gap:4px"><div class="b">${x[0]}</div><div class="cap muted">${x[1]}</div></div>`).join('')}</div>`;
+// Mon D€
+V.ops=()=>`<div class="content pad" style="gap:12px"><div class="row" style="padding-top:12px;gap:6px"><h2 class="t">Opérations</h2><button class="iconbtn" style="margin:0" data-a="go:what" aria-label="En savoir plus">${ic('info',20,'var(--de)')}</button></div>
+ <div class="cap muted" style="margin-top:-8px">DEAN EU89 •••• 0101 · Total ${money(S.on+S.off)}</div>${netBanner()}
+ ${pocketCard('on')}${pocketCard('off')}
+ <button class="ft" data-a="go:liq"><div class="grow"><div class="b">Alimentation automatique</div><div class="cap muted">Complément : ${S.rw?'activé':'désactivé'} · Reversement au-delà du plafond : ${S.wf?'activé':'désactivé'}</div></div>${ic('chev',18,'var(--fg2)')}</button>
+ <div class="b" style="font-size:17px">Historique</div>
+ <div class="seg" role="tablist"><button class="${S.hist==='on'?'on':''}" data-a="hist" data-v="on" role="tab" aria-selected="${S.hist==='on'}">En ligne</button><button class="${S.hist==='off'?'on':''}" style="${S.hist==='off'?'color:var(--off)':''}" data-a="hist" data-v="off" role="tab" aria-selected="${S.hist==='off'}">Sur ce téléphone</button></div>
+ ${S.hist==='off'?banner('Historique conservé sur ce téléphone uniquement. Il n’est pas transmis à la banque.'):''}
+ <div>${S.hist==='on'?history(S.txD,'on'):history(S.txOff,'off')}</div></div>${tabbar('ops')}`;
+// Compte courant
+V.cc=()=>`${appbar('Compte courant')}<div class="content pad"><div class="sec cc"><div class="cap muted num">FR76 3000 7999 9912 3456 7845 21</div><div class="amtxl">${money(S.cc)}</div><div class="cap muted">Monnaie bancaire · sert à alimenter et récupérer vos D€</div>
+ <div class="row" style="gap:8px"><button class="btn secondary" style="height:44px" data-a="go:rib">${ic('doc',18)}RIB</button><button class="btn secondary" style="height:44px" data-a="transfer-from" data-v="cc">${ic('swap',18)}Vers mes D€</button></div></div>
+ <div class="b" style="font-size:17px">Historique</div><div>${history(S.txC,'cc')}</div>
+</div>`;
+V.rib=()=>`${appbar('Mon RIB')}<div class="content pad"><p class="muted" style="margin:0">Pour alimenter votre compte courant, faites un virement depuis votre banque habituelle.</p>
+ <div class="card"><div><div class="cap muted">Titulaire</div><div class="b">Claire Martin</div></div>${copyLine('IBAN','FR76 3000 7999 9912 3456 7845 21')}${copyLine('BIC','BPCEFRPPXXX')}</div></div>`;
+
+// ---------- ENVOYER ----------
+V.amount=()=>{const s=S.send;const p=s.pocket||pocketFor();const a=parse(s.amt);const pk=POCK[p];const bal=S[p];let help='',err=false;
+ if(a>0){if(p==='on'&&a>bal){const gap=r2(a-bal);if(S.rw&&gap<=S.cc)help=`${deu(gap)} seront complétés par votre compte courant`;else{help=S.rw?'Solde insuffisant, même avec le compte courant':'Solde insuffisant (complément automatique désactivé)';err=true;}}else if(p==='off'&&a>bal){help=`Il y a ${deu(bal)} sur ce téléphone`;err=true;}}
+ return `${appbar('Envoyer',{close:true})}<div class="content pad" style="gap:12px">${netBanner()}
+ <div class="center" style="padding-top:4px"><div class="cap muted">Montant</div><div class="amtxl" style="color:${err?'var(--danger)':'var(--fg)'}">${s.amt?esc(s.amt.replace('.',',')):'0'} D€</div><div class="cap" style="min-height:18px;color:${err?'var(--danger)':'var(--de)'}">${help}</div>
+ <button class="capm" style="color:var(--de)" data-a="msg">${s.msg?'Message : « '+esc(s.msg)+' »':'+ Ajouter un message'}</button></div>
+ <button class="ft" style="background:${pk.soft};border-color:transparent" data-a="pick-pocket">${ic(pk.icon,20,pk.col)}<div class="grow"><div class="cap muted">Envoyer avec</div><div class="b">${pk.name} · ${deu(bal)}</div><div class="cap muted">${p==='on'?'Complément automatique '+(S.rw?'activé':'désactivé'):'Fonctionne sans réseau · pas de complément'}</div></div><span class="capm" style="color:${pk.col}">${S.net?'Changer':''}</span></button>
+ <div class="keypad">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k=>`<button data-a="kp" data-k="${k}" class="${k==='⌫'?'small':''}" aria-label="${k==='⌫'?'Effacer':k}">${k==='⌫'?'Effacer':k}</button>`).join('')}</div>
+ </div><div class="actions pad">${btn('Continuer','amount-next','primary de',a>0&&!err?'':'disabled')}</div>`};
+V.how=()=>{const s=S.send,p=s.pocket||pocketFor();return `${appbar(deu(parse(s.amt))+' avec '+POCK[p].name)}<div class="content pad" style="gap:12px">
+ <button class="big" data-a="nfc">${`<span class="bubble" style="width:48px;height:48px">${ic('nfc',26,'#fff')}</span>`}<span class="grow"><span style="display:block;font-weight:500;font-size:17px">Sans contact</span><span class="cap">Approchez votre téléphone de celui de votre proche. Marche aussi sans réseau.</span></span></button>
+ <div class="capm muted" style="margin-top:4px">À distance${S.net&&p==='on'?'':' · disponible avec réseau et D€ en ligne'}</div>
+ <div class="recents">${CONTACTS.map((c,i)=>`<button data-a="pick-contact" data-i="${i}" ${S.net&&p==='on'?'':'disabled style="opacity:.5"'}><span class="avatar">${c.i}</span>${c.n.split(' ')[0]}</button>`).join('')}</div>
+ <button class="option" data-a="go:payee" ${S.net&&p==='on'?'':'disabled'}><span class="bubble" style="background:var(--de-soft)">${ic('user',22,'var(--de)')}</span><span class="grow"><span class="b" style="display:block">Autre numéro ou DEAN</span><span class="cap muted">Nécessite du réseau</span></span>${ic('chev',18,'var(--fg2)')}</button>
+ 
+ </div>`};
+const BOOK={'698765432':'Marie Dupont','611223344':'Paul Bernard','655443322':'Inès Robert','781204567':'Lucas Moreau'};
+const payee=v=>{const c=v.replace(/\s/g,'');if(/^EU\d{2}/i.test(c)&&c.length>=20)return 'Titulaire D€ vérifié';const d=v.replace(/\D/g,'');const k=d.startsWith('33')?d.slice(2):d.replace(/^0/,'');if(k.length!==9)return null;return BOOK[k]||'Camille Petit';};
+V.payee=()=>`${appbar(eur(parse(S.send.amt))+' · à qui ?')}<div class="content pad"><div class="field" id="fto"><label for="to">Numéro de mobile ou identifiant DEAN</label><input id="to" data-in="to" value="${esc(S.send.to)}" inputmode="tel" autocomplete="off" placeholder="+33 6 …"><span class="help" id="toh">Indicatif pays obligatoire (+33…) ou DEAN (EU…)</span></div></div><div class="actions pad"><button class="btn primary de" data-a="payee-next" id="tobtn" disabled>Continuer</button></div>`;
+function payeeCheck(){const n=payee(S.send.to||'');const h=document.getElementById('toh'),f=document.getElementById('fto'),b=document.getElementById('tobtn');if(!h)return;const typed=(S.send.to||'').length>4;h.textContent=n?'✓ '+n+' · bénéficiaire vérifié':'Indicatif pays obligatoire (+33…) ou DEAN (EU…)';h.classList.toggle('ok',!!n);f.classList.toggle('err',typed&&!n);b.disabled=!n;}
+V.scan=()=>`${appbar('Scanner un QR code')}<div class="content pad"><div class="scan"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><span class="cap pulse" style="color:#fff">Visez le QR code</span></div>
+</div>`;
+V.verify=()=>{const s=S.send,a=parse(s.amt);const from=Math.min(a,S.on),comp=r2(a-from);
+ return `${appbar('Vérifier')}<div class="content pad" style="gap:12px"><div class="center" style="padding-top:8px"><div class="cap muted">Vous envoyez</div><div class="amtxl">${deu(a)}</div><div class="muted">à ${esc(s.name)}${s.to?' · '+esc(s.to.replace(/(\+\d{2}\s?\d)(.*)(\d{2})$/,'$1 •• •• $3')):''}</div></div>
+ <div class="card" style="gap:8px">${s.msg?kv('Message',esc(s.msg)):''}${kv('Depuis','En ligne')}${kv('Mode','En ligne','var(--de)')}</div>
+ ${comp>0?`<div class="card" style="gap:8px"><div class="capm muted">Répartition</div>${kv('En ligne',deu(from))}${kv('Complété par le compte courant',deu(comp),'var(--de)')}</div>`:''}
+ </div><div class="actions pad">${btn('Confirmer et envoyer '+deu(a),'send-remote','primary de')}${btn('Annuler','close','link')}</div>`};
+V.approach=()=>{const s=S.send,p=s.pocket||pocketFor();return `${appbar('Envoyer sans contact',{close:true})}<div class="content pad" style="justify-content:center;align-items:center;text-align:center;gap:14px">
+ <svg width="220" height="150" viewBox="0 0 220 150" fill="none" aria-hidden="true"><rect x="20" y="20" width="64" height="118" rx="12" fill="#fff" stroke="#003299" stroke-width="3"/><rect x="136" y="20" width="64" height="118" rx="12" fill="#fff" stroke="#5F5F66" stroke-width="3"/><g class="pulse"><path d="M98 64a16 16 0 0 1 0 24M106 56a28 28 0 0 1 0 40M114 48a40 40 0 0 1 0 56" stroke="#003299" stroke-width="3" stroke-linecap="round"/></g></svg>
+ <h3 class="t">Approchez votre téléphone de celui de votre proche</h3><p class="muted" style="margin:0">Gardez-les côte à côte jusqu’à la vibration.</p>
+ <div class="card" style="gap:6px;width:100%">${kv('Montant',deu(parse(s.amt)))}${kv('Depuis',POCK[p].name,POCK[p].col)}</div>
+ <p class="cap pulse" style="color:var(--de);margin:0">En attente du contact…</p>
+ </div><div class="actions pad">${btn('Annuler','close','secondary')}</div>`};
+V.sent=()=>{const t=S.last;const off=t.mode==='off';return `<div class="content pad" style="padding-top:16px;gap:12px">${hero('check','var(--ok)','var(--ok-soft)')}<h3 class="t center">${deu(Math.abs(t.amt))} envoyés${t.to?' à '+esc(t.to):''}</h3><p class="muted center" style="margin:0">${off?'Ce téléphone · hors ligne':'En ligne · '+(t.via||'')}</p>
+ <div class="card" style="gap:8px">${t.comp?kv('Depuis votre D€ en ligne',deu(Math.abs(t.amt)-t.comp))+kv('Complété par le compte courant',deu(t.comp)):''}${t.msg?kv('Message',esc(t.msg)):''}${kv('Date',t.when)}</div>
+ <div class="card" style="gap:6px"><div class="capm muted">Vos soldes</div>${kv('En ligne',deu(S.on))}${kv('Ce téléphone',deu(S.off))}${kv('Compte courant',eur(S.cc))}</div>
+ </div><div class="actions pad">${btn('Terminé','root:home')}${btn('Voir le détail','txlast','link')}</div>`};
+// ---------- MARCHAND ----------
+V.merchant=()=>{const m=S.merch;const p=m.pocket;const bal=S[p];let comp=0,err='';if(p==='on'){if(!S.net)err='Pas de réseau : utilisez l’argent sur ce téléphone.';else if(m.a>bal){comp=r2(m.a-bal);if(!S.rw||comp>S.cc){err=S.rw?'Solde insuffisant, même avec votre compte courant.':'Solde insuffisant. Le complément automatique est désactivé.';comp=0;}}}else if(m.a>bal)err=`Il n’y a que ${deu(bal)} sur ce téléphone.`;
+ m.comp=comp;m.err=err;const pk=POCK[p];
+ return `${appbar('Paiement',{close:true})}<div class="content pad" style="gap:12px">${netBanner()}${hero('store','var(--de)','var(--de-soft)')}<div class="center"><h3 class="t">${esc(m.n)}</h3><div class="muted">vous demande</div><div class="amtxl">${deu(m.a)}</div></div>
+ <button class="ft" style="background:${pk.soft};border-color:transparent" data-a="pick-pocket-m">${ic(pk.icon,20,pk.col)}<div class="grow"><div class="cap muted">Payer avec</div><div class="b">${pk.name} · ${deu(bal)}</div><div class="cap muted">${err?'':'Après paiement : '+deu(Math.max(0,r2(bal-m.a)))}</div></div><span class="capm" style="color:${pk.col}">${S.net?'Changer':''}</span></button>
+ ${comp>0?`<div class="card" style="gap:8px"><div class="capm muted">Répartition</div>${kv('En ligne',deu(bal))}${kv('Complété par le compte courant',deu(comp),'var(--de)')}</div>`:''}
+ ${err?banner(err,'err'):''}
+ </div><div class="actions pad">${btn('Valider '+deu(m.a),'merch-auth','primary de',err?'disabled':'')}${btn('Refuser','merch-refuse','link')}</div>`};
+V.paid=()=>{const t=S.last;return `<div class="content pad" style="padding-top:16px;gap:12px">${hero('check','var(--ok)','var(--ok-soft)')}<div class="center"><div class="amtm">${deu(Math.abs(t.amt))} payés</div><div class="b">${esc(t.title)}</div><div class="muted">${t.mode==='off'?'Ce téléphone · hors ligne':'En ligne'} · ${t.when}</div></div>
+ ${t.comp?`<div class="card" style="gap:8px">${kv('En ligne',deu(Math.abs(t.amt)-t.comp))}${kv('Complété par le compte courant',deu(t.comp),'var(--de)')}</div>`:''}
+ <div class="card" style="gap:6px"><div class="capm muted">Nouveau solde</div>${kv(t.mode==='off'?'Ce téléphone':'En ligne',deu(t.mode==='off'?S.off:S.on))}</div></div><div class="actions pad">${btn('Terminé','root:home')}</div>`};
+// ---------- TRANSFÉRER ----------
+const RULE=(f,t)=>{if(f===t)return null;const k=f+'>'+t;return {'cc>on':'Charger En ligne','on>cc':'Décharger vers le compte courant','on>off':'Charger Ce téléphone','off>on':'Décharger Ce téléphone','cc>off':'Charger Ce téléphone','off>cc':'Décharger vers le compte courant'}[k];};
+function trCalc(){const {from:f,to:t,amt}=S.tr;const a=parse(amt);let max=S[f],why='',err='',info='';
+ if(!S.net){return {a,err:'Pas de réseau : les transferts seront possibles dès le retour du réseau.',max:0};}
+ if(t==='on')max=Math.min(max,r2(S.limit-S.on));
+ if(t==='off')max=Math.min(max,r2(S.offLimit-S.off));
+ if(f==='cc'&&t==='off')max=Math.min(max,r2(S.limit-S.on+S.on));
+ if(a<=0)return {a,err:'',max,info:''};
+ if(a>S[f])err=`Solde insuffisant : ${unit(f)(S[f])} disponibles.`;
+ else if(t==='on'&&S.on+a>S.limit)err=`Ce montant dépasse votre plafond En ligne de ${deu(S.limit)}. Maximum : ${deu(max)}.`;
+ else if(t==='off'&&S.off+a>S.offLimit)err=`Ce téléphone est plafonné à ${deu(S.offLimit)}. Maximum : ${deu(max)}.`;
+ if(!err){const after={...{cc:S.cc,on:S.on,off:S.off}};after[f]=r2(after[f]-a);after[t]=r2(after[t]+a);
+  info=t==='on'?`Après : ${eur(after.on)} / ${eur(S.limit)} en ligne.`:t==='off'?`Après : ${eur(after.off)} / ${eur(S.offLimit)} sur ce téléphone. Utilisable sans réseau.`:`Après : ${eur(after.cc)} sur le compte courant.`;
+  if((f==='cc'&&t==='off')||(f==='off'&&t==='cc'))info+=' Passe par votre D€ en ligne (2 opérations).';}
+ return {a,err,max,info};}
+const pocketBox=(lab,key,a)=>{const p=POCK[key];const extra=key==='on'?` · plafond ${eur(S.limit)}`:key==='off'?` · plafond ${eur(S.offLimit)}`:'';return `<button class="ft" data-a="${a}">${`<span class="bubble" style="width:36px;height:36px;background:${p.soft}">${ic(p.icon,18,p.col)}</span>`}<div class="grow"><div class="cap muted">${lab}</div><div class="b">${p.name}</div><div class="cap muted">Solde ${eur(S[key])}${extra}</div></div>${ic('chevd',18,'var(--fg2)')}</button>`};
+V.transfer=()=>{const {from:f,to:t}=S.tr;const c=trCalc();const name=RULE(f,t)||'Transférer';
+ return `<div class="content pad" style="gap:12px"><h2 class="t" style="padding-top:12px">Transférer</h2>${netBanner()}
+ <div class="capm" style="color:var(--de)">${name}</div>
+ ${pocketBox('De',f,'pick-from')}<div style="display:flex;justify-content:center;margin:-6px 0"><button class="bubble" style="width:36px;height:36px;background:var(--surface);border:1px solid var(--border)" data-a="tr-swap" aria-label="Inverser">${ic('swapv',18,'var(--fg2)')}</button></div>${pocketBox('Vers',t,'pick-to')}
+ <div class="field ${c.err?'err':''}" id="ftr"><label for="tamt">Montant</label><input id="tamt" data-in="tamt" value="${esc(S.tr.amt)}" inputmode="decimal" placeholder="0,00" ${S.net?'':'disabled'}><span class="help" id="tamth">${c.err||(S.net?'Maximum possible : '+eur(Math.max(0,c.max)):'')}</span></div>
+ <div id="trinfo">${c.info?banner(c.info):''}</div>
+ ${S.net&&c.max>0?`<button class="capm" style="color:var(--de);text-align:left" data-a="tr-max">Transférer le maximum (${eur(c.max)})</button>`:''}
+ <button class="btn primary de" data-a="tr-auth" id="trbtn" ${c.a>0&&!c.err?'':'disabled'}>Valider${c.a>0&&!c.err?' '+eur(c.a):''}</button>
+ </div>${tabbar('transfer')}`};
+function trRefresh(){const c=trCalc();const h=document.getElementById('tamth'),f=document.getElementById('ftr'),i=document.getElementById('trinfo'),b=document.getElementById('trbtn');if(!h)return;h.textContent=c.err||('Maximum possible : '+eur(Math.max(0,c.max)));f.classList.toggle('err',!!c.err);i.innerHTML=c.info?banner(c.info):'';b.disabled=!(c.a>0&&!c.err);b.textContent='Valider'+(c.a>0&&!c.err?' '+eur(c.a):'');}
+V.trOk=()=>{const t=S.last;return `<div class="content pad" style="padding-top:16px;gap:12px">${hero('check','var(--ok)','var(--ok-soft)')}<h3 class="t center">${t.headline}</h3>
+ <div class="card" style="gap:8px"><div class="capm muted">Vos soldes</div>${['cc','on','off'].map(k=>kv(POCK[k].name,unit(k)(S[k]),t.moved.includes(k)?POCK[k].col:null)).join('')}</div>
+ <p class="cap muted center" style="margin:0">L’opération apparaît dans l’historique de chaque solde concerné.</p></div><div class="actions pad">${btn('Terminé','root:home')}${btn('Nouveau transfert','root:transfer','link')}</div>`};
+// ---------- Divers ----------
+V.liq=()=>`${appbar('Alimentation automatique')}<div class="content pad" style="gap:12px"><div class="card" style="gap:2px"><div class="cap muted">S’applique à</div><div class="b">D€ en ligne · DEAN EU89 •••• 0101</div><div class="cap muted">Compte lié : compte courant · FR76 •••• 4521</div></div>
+ <div class="card" style="gap:0">${sw('rw','Compléter mes paiements automatiquement','Si votre D€ en ligne ne suffit pas, le reste est pris sur votre compte courant.')}<div class="sep"></div>${sw('wf','Reverser au-delà du plafond',`Si un paiement reçu dépasse ${eur(S.limit)}, l’excédent part sur votre compte courant.`)}</div>
+ ${banner('Ces automatismes ne s’appliquent pas à l’argent sur votre téléphone (hors ligne).')}</div>`;
+const sw=(k,t,d)=>`<button class="toggle" role="switch" aria-checked="${!!S[k]}" data-a="sw" data-k="${k}"><span class="grow"><span class="b" style="display:block">${t}</span><span class="cap muted">${d}</span></span><span class="switch"></span></button>`;
+V.profile=()=>`<div class="content pad" style="padding-top:16px;gap:12px"><h2 class="t">Profil</h2><div class="card" style="gap:2px"><div class="b">Claire Martin</div><div class="cap muted">+33 6 12 34 56 78 · claire.martin@exemple.fr</div></div>
+ ${[['Alimentation automatique','go:liq'],['Mon compte courant','go:cc'],['Mon RIB','go:rib'],['Qu’est-ce que le D€ ?','go:what']].map(x=>`<button class="ft" data-a="${x[1]}"><span class="grow b">${x[0]}</span>${ic('chev',18,'var(--fg2)')}</button>`).join('')}
+ <div class="card" style="gap:0">${sw('hide','Masquer mes soldes','Utile dans les lieux publics.')}</div>
+</div>${tabbar('profile')}`;
+V.tx=()=>{const p=cur().p;const list=p.s==='on'?S.txD:p.s==='off'?S.txOff:S.txC;const t=list.find(x=>x.id===p.id)||S.last;const pos=t.amt>0;
+ return `${appbar('Détail')}<div class="content pad" style="gap:12px"><div class="center"><div class="b">${esc(t.title)}</div><div class="amtxl">${pos?'+ ':'− '}${eur(Math.abs(t.amt))}</div><span class="chip" style="color:var(--ok)">Réussi</span></div>
+ <div class="card" style="gap:10px">${kv('Date',t.when)}${kv('Solde',p.s==='on'?'D€ en ligne':p.s==='off'?'Sur ce téléphone':'Compte courant')}${kv('Libellé',esc(t.sub))}${p.s!=='cc'?kv('Mode',p.s==='off'?'Hors ligne':'En ligne'):''}${t.comp?kv('Complément',eur(t.comp)+' · compte courant'):''}${t.msg?kv('Message',esc(t.msg)):''}${kv('Référence',t.ref)}</div>
+ <button class="btn secondary" data-a="dispute">${ic('flag',18)}Signaler un problème</button></div>`};
+V.auth=()=>`${appbar('Confirmer')}<div class="content pad" style="gap:12px">${hero('lock','var(--brand)','var(--brand-soft)')}<h3 class="t center">${S.pending.title}</h3>
+ <div class="card" style="gap:8px">${S.pending.lines.map(l=>kv(l[0],l[1],l[2])).join('')}</div>
+ <p class="cap muted center" style="margin:0">Code à 6 chiffres (n’importe lequel) ou biométrie.</p>
+ <div class="dots">${Array.from({length:6},(_,i)=>`<i class="${i<S.pin.length?'on':''}"></i>`).join('')}</div>
+ <div class="keypad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-a="pin" data-k="${k}" class="${k==='⌫'?'small':''}" aria-label="${k==='⌫'?'Effacer':k}">${k==='⌫'?'Effacer':k}</button>`).join('')}</div>
+ </div><div class="actions pad">${btn(ic('face',20)+' Utiliser la biométrie','auth-ok','secondary')}</div>`;
+
+// ---------- demo panel (outside the phone) ----------
+const SCREEN_NAMES={login:'J’ai déjà un compte',help:'Aide et contact',welcome:'Bienvenue',info:'Onboarding · informations',kyc:'Onboarding · identité',cg:'Onboarding · conditions',alias:'Onboarding · numéro',opened:'Onboarding · comptes ouverts',home:'Accueil',ops:'Historique',payready:'Payer en D€',settings:'Réglages',card:'Alimenter par carte',wire:'Virement',benef:'Bénéficiaires',statements:'Relevés',reg:'Infos réglementaires',closecc:'Clôture compte courant',done:'Confirmation',aliasmng:'Alias',notifset:'Notifications',pocketOn:'Réglages · En ligne',pocketOff:'Réglages · Ce téléphone',schedule:'Transfert programmé',lost:'Perte ou vol',offdisable:'Désactiver hors ligne',closede:'Fermer le compte D€',pinchange:'Changer le code',cc:'Compte courant',rib:'RIB',amount:'Envoyer · montant',how:'Envoyer · comment',payee:'Envoyer · numéro / DEAN',scan:'Envoyer · QR code',verify:'Envoyer · vérifier',approach:'Envoyer · sans contact',sent:'Envoi réussi',merchant:'Paiement commerçant',paid:'Paiement réussi',transfer:'Transférer',trOk:'Transfert réussi',liq:'Alimentation automatique',profile:'Profil',tx:'Détail',auth:'Authentification',what:'Le D€'};
+// Lien du formulaire de retours. {ecran} est remplacé par le nom de l'écran en cours.
+const FEEDBACK_URL='';
+function feedbackHref(n){return FEEDBACK_URL.replace(/\{ecran\}/g,encodeURIComponent(SCREEN_NAMES[n]||n));}
+const FILLABLE=['card','wire','schedule','closecc','closede','aliasmng','welcome','info','kyc','cg','alias','opened','amount','payee','transfer','auth','verify'];
+function renderDemo(){const n=cur().n;const d=document.getElementById('demo');
+ d.innerHTML=`<div class="between"><h2>Panneau de démo</h2><button class="iconbtn" data-a="demo-close" aria-label="Fermer le panneau" id="demoClose">${ic('close',18)}</button></div>
+ <div class="dwhere">Écran actuel : <b>${SCREEN_NAMES[n]||n}</b></div>
+ <div class="grp"><h3>Votre avis</h3>${FEEDBACK_URL?`<a class="dbtn main fb" href="${feedbackHref(n)}" target="_blank" rel="noopener">${ic('send',16,'#fff')}Donner mon avis sur cet écran</a><div class="dwhere">Ouvre le formulaire dans un nouvel onglet, avec l’écran « ${SCREEN_NAMES[n]||n} » déjà renseigné.</div>`:`<div class="dwhere">Formulaire de retours bientôt disponible.</div>`}</div>
+ <div class="grp"><h3>Raccourcis</h3>
+  <button class="dbtn main" data-a="fill" ${FILLABLE.includes(n)?'':'disabled'}>${ic('check',16,'#fff')}Remplir et continuer</button>
+  <button class="dbtn main alt" data-a="demo-funded">${ic('send',16,'#fff')}Passer l’onboarding (compte alimenté)</button>
+  <button class="dbtn" data-a="demo-reset">Recommencer depuis le début</button></div>
+ <div class="grp"><h3>Réseau</h3><button class="dbtn" data-a="net">${ic(S.net?'nonet':'net',16)}${S.net?'Couper le réseau':'Rétablir le réseau'}</button></div>
+ <div class="grp"><h3>Approcher un terminal commerçant</h3>${MERCHANTS.map((m,i)=>`<button class="dbtn" data-a="merchant" data-i="${i}" ${S.onboarded?'':'disabled'}>${ic('store',16)}${m.n} · ${eur(m.a)}</button>`).join('')}</div>
+ <div class="grp"><h3>Sans contact</h3><button class="dbtn" data-a="nfc-touch" ${n==='approach'?'':'disabled'}>${ic('nfc',16)}Simuler le contact avec le téléphone de Paul</button><div class="dwhere">Actif sur l’écran « Approchez ».</div></div>
+ 
+ <div class="grp"><h3>Compte courant</h3><button class="dbtn" data-a="sim-incoming" ${S.onboarded?'':'disabled'}>${ic('down',16)}Recevoir un virement de 1 250,00 €</button></div>`;}
+const later=(f,ms=550)=>setTimeout(f,ms);
+function fill(){const n=cur().n;
+ if(n==='welcome')return go('info');
+ if(n==='info'){FORM_FIELDS.forEach(f=>S.form[f[0]]=f[2]);render();return later(()=>go('kyc'));}
+ if(n==='kyc'){S.kyc={photo:'done',video:'done'};render();return later(()=>go('cg'));}
+ if(n==='cg'){S.tos={a:true,b:true,c:true};render();return later(()=>go('alias'));}
+ if(n==='alias'){S.aliasVal='+33 6 12 34 56 78';render();return later(()=>A['finish-setup']());}
+ if(n==='opened'){S.onboarded=true;return root('home');}
+ if(n==='amount'){const p=S.send.pocket||pocketFor();const v=Math.min(25,Math.floor(S[p]||0))||25;S.send.amt=String(v);render();return toast('Champs remplis',`Montant : ${eur(v)}`,'ok');}
+ if(n==='payee'){S.send.to='+33 6 98 76 54 32';render();return toast('Champs remplis','Numéro de Marie Dupont','ok');}
+ if(n==='transfer'){const c=trCalc();const v=Math.max(0,Math.min(100,c.max));S.tr.amt=String(v).replace('.',',');render();return toast('Champs remplis',`Montant : ${eur(v)}`,'ok');}
+ if(n==='card'){S.cardAmt='100';render();return toast('Champs remplis','Montant : 100,00 €','ok');}
+ if(n==='wire'){S.wire.amt=String(Math.min(50,Math.floor(S.cc))||50);render();return toast('Champs remplis','Montant renseigné','ok');}
+ if(n==='schedule'){S.sq.amt='20';S.sq.th='10';render();return toast('Champs remplis','Montant et seuil renseignés','ok');}
+ if(n==='closecc'||n==='closede'){S.closeOk=true;return render();}
+ if(n==='aliasmng'){S.aliasEdit=true;S.aliasVal='+33 6 12 34 56 78';render();return;}
+ if(n==='auth'){S.pin='123456';render();return later(()=>authDone(),350);}
+ if(n==='verify')return A['send-remote']();}
+document.getElementById('demoFab').addEventListener('click',()=>document.getElementById('demo').classList.toggle('open'));
+
+// ---------- layers (sheets / overlays) ----------
+const layer=document.getElementById('layer');
+function closeLayer(){layer.innerHTML='';S.sheet=null;}
+function sheet(html){layer.innerHTML=`<div class="sheet-bg" data-a="sheet-bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>${html}</div></div>`;}
+function pocketSheet(target){const cur=target==='m'?S.merch.pocket:(S.send.pocket||pocketFor());
+ sheet(`<h3 class="t">${target==='m'?'Payer':'Envoyer'} avec</h3>${['on','off'].map(k=>{const p=POCK[k];const dis=k==='on'&&!S.net;return `<button class="option" data-a="set-pocket" data-t="${target}" data-v="${k}" ${dis?'disabled':''} style="${cur===k?'border:2px solid var(--de)':''}"><span class="bubble" style="background:${p.soft}">${ic(p.icon,20,p.col)}</span><span class="grow"><span class="b" style="display:block">${p.name} · ${eur(S[k])}</span><span class="cap muted">${k==='on'?(dis?'Utilisable au retour du réseau':'Peut être complété par le compte courant'):'Fonctionne sans réseau · pas de complément'}</span></span>${ic(cur===k?'checkc':'ring',20,cur===k?'var(--de)':'var(--fg2)')}</button>`}).join('')}
+ <button class="toggle" role="switch" aria-checked="${!!S._mem}" data-a="mem"><span class="grow"><span class="b" style="display:block">Mémoriser comme choix par défaut</span><span class="cap muted">Sinon, pour ce paiement seulement</span></span><span class="switch"></span></button>`);}
+function pickSheet(which){const other=which==='from'?S.tr.to:S.tr.from;const curv=S.tr[which];
+ sheet(`<h3 class="t">${which==='from'?'Depuis quel solde ?':'Vers quel solde ?'}</h3>${['cc','on','off'].map(k=>{const p=POCK[k];const same=k===other;const note=same?'Inverse le départ et la destination':k==='on'?`Place restante ${deu(r2(S.limit-S.on))}`:k==='off'?`Place restante ${deu(r2(S.offLimit-S.off))} · utilisable sans réseau`:'Monnaie bancaire';return `<button class="option" data-a="set-tr" data-w="${which}" data-v="${k}" style="${curv===k?'border:2px solid var(--de)':''}"><span class="bubble" style="background:${p.soft}">${ic(p.icon,20,p.col)}</span><span class="grow"><span class="b" style="display:block">${p.name} · ${unit(k)(S[k])}</span><span class="cap muted">${note}</span></span>${ic(curv===k?'checkc':'ring',20,curv===k?'var(--de)':'var(--fg2)')}</button>`}).join('')}`);}
+function msgSheet(){sheet(`<h3 class="t">Message</h3><div class="field"><label for="msgin">Message pour le bénéficiaire (facultatif)</label><input id="msgin" maxlength="80" value="${esc(S.send.msg)}" placeholder="Ex. : cadeau de Léa"></div>${btn('Valider','msg-ok','primary de')}`);setTimeout(()=>{const i=document.getElementById('msgin');if(i)i.focus();},50);}
+function bioOverlay(done){layer.innerHTML=`<div class="overlay"><div class="authbox">${ic('face',56,'var(--de)')}<div class="b">${S.pending.title}</div><div class="cap muted">Regardez votre téléphone</div><div class="cap pulse" style="color:var(--de)">Vérification…</div></div></div>`;setTimeout(()=>{closeLayer();done();},900);}
+
+// ---------- actions ----------
+function startAuth(title,lines,done){S.pin='';S.pending={title,lines,done};go('auth');}
+function authDone(){const p=S.pending;S.pin='';stack.pop();p.done();}
+function addTx(list,t){list.unshift(t);return t;}
+function doSend(via,to,mode){const s=S.send,a=parse(s.amt);let comp=0;
+ if(mode==='off'){S.off=r2(S.off-a);const t=addTx(S.txOff,mk(to||'Envoi sans contact','Envoi sans contact · hors ligne',-a,null,{msg:s.msg,mode:'off',to}));S.last=t;}
+ else{const from=Math.min(a,S.on);comp=r2(a-from);if(comp>0){S.cc=r2(S.cc-comp);addTx(S.txC,mk('Complément envoi D€','Vers votre D€ en ligne · '+(to||''),-comp));addTx(S.txD,mk('Complément automatique','Depuis le compte courant',comp));}
+  S.on=r2(S.on+comp-a);const t=addTx(S.txD,mk(to||'Envoi sans contact',(via==='nfc'?'Envoi sans contact':'Envoi à distance')+' · en ligne'+(comp?` · dont ${eur(comp)} complétés`:''),-a,null,{msg:s.msg,comp,mode:'on',to,via:via==='nfc'?'sans contact':'à distance'}));S.last=t;}
+ vibrate();stack=[{n:'home'},{n:'sent'}];render(true);}
+const A={
+ back,close:()=>{root(S.onboarded?'home':'welcome')},
+ 'kyc-photo':()=>{S.kyc.photo='doing';render();setTimeout(()=>{S.kyc.photo='done';if(cur().n==='kyc')render();},1400);},
+ 'kyc-video':()=>{S.kyc.video='doing';render();setTimeout(()=>{S.kyc.video='done';if(cur().n==='kyc')render();},2000);},
+ 'finish-setup':()=>{const v=(S.aliasVal||'').trim();if(!aliasOk(v)){const f=document.getElementById('falias');if(f){f.classList.add('err');document.getElementById('aliash').textContent='Format attendu : +33 6 12 34 56 78';}return;}S.alias=!!v;
+  startAuth('Confirmez l’ouverture de vos comptes',[['Compte courant','Ouverture'],['Compte euro numérique','Ouverture'],['Alias',v||'Aucun (plus tard)'],['Complément automatique',S.rw?'Activé':'Désactivé'],['Déversement automatique',S.wf?'Activé':'Désactivé']],()=>{stack=[{n:'opened'}];render(true);});},
+ 'finish-onb':()=>{S.onboarded=true;root('home');},
+ 'demo-funded':()=>{const net=S.net;S=funded();S.net=net;root('home');toast('Démo','Onboarding passé · compte alimenté','ok');},
+ 'demo-reset':()=>{S=fresh();root('welcome');},
+ fill:()=>fill(),'demo-close':()=>document.getElementById('demo').classList.remove('open'),
+ hide:()=>{S.hide=!S.hide;render();},
+ net:()=>{S.net=!S.net;toast(S.net?'Réseau rétabli':'Réseau coupé',S.net?'Vos D€ en ligne sont de nouveau utilisables.':'Seul l’argent sur ce téléphone peut être utilisé.',S.net?'ok':'de');render();},
+ 'sim-incoming':()=>{S.cc=r2(S.cc+1250);S.funded=true;addTx(S.txC,mk('Virement reçu','Claire Martin · banque habituelle',1250));toast('Compte courant','Virement reçu : + 1 250,00 €','ok');render();},
+ setdef:el=>{S.def=el.dataset.v;render();toast('Réglage enregistré',`${POCK[S.def].name} est utilisé par défaut pour envoyer et payer.`,'ok');},
+ hist:el=>{S.hist=el.dataset.v;render();},
+ dean:()=>{S.showDean=!S.showDean;render();},
+ 'alias-edit':()=>toast('Alias','Modifier ou supprimer votre numéro associé (AM 4.B / 4.C) : écran à venir.'),
+ 'pocket-tap':el=>{const v=el.dataset.v;if(v==='on'&&!S.net)return toast('Pas de réseau','Les D€ en ligne seront utilisables au retour du réseau.');if(S.def!==v){S.def=v;render();toast('Réglage enregistré',`${v==='on'?'En ligne':'Hors ligne (ce téléphone)'} est utilisé par défaut pour payer et envoyer.`,'ok');}},
+ 'pick-default':()=>{if(!S.net)return;S.def=S.def==='on'?'off':'on';render();},
+ notifs:()=>{const it=allRecent().slice(0,3);sheet(`<h3 class="t">Notifications</h3>${it.map(t=>`<div class="ft"><span class="letter">${ic('de',18,'var(--de)')}</span><div class="grow"><div class="capm" style="color:var(--de)">Euro numérique</div><div class="cap">${esc(t.title)} · ${t.amt>0?'+ ':'− '}${eur(Math.abs(t.amt))}</div><div class="cap muted">${t.when}</div></div></div>`).join('')||'<p class="muted">Aucune notification.</p>'}`);},
+ // send
+ 'start-send':()=>{S.send={amt:'',msg:'',to:'',name:'',pocket:null};root('amount');},
+ kp:el=>{const k=el.dataset.k;let v=S.send.amt;if(k==='⌫')v=v.slice(0,-1);else if(k===','){if(!v.includes('.'))v=(v||'0')+'.';}else{if(/\.\d{2}$/.test(v)||v.replace('.','').length>=6)return;v=(v==='0'?'':v)+k;}S.send.amt=v;render();},
+ msg:()=>msgSheet(),'msg-ok':()=>{const i=document.getElementById('msgin');S.send.msg=i?i.value.trim():'';closeLayer();render();},
+ 'pick-pocket':()=>{if(S.net)pocketSheet('s');},'pick-pocket-m':()=>{if(S.net)pocketSheet('m');},
+ 'set-pocket':el=>{const v=el.dataset.v;if(el.dataset.t==='m')S.merch.pocket=v;else S.send.pocket=v;if(S._mem)S.def=v;closeLayer();render();},
+ mem:()=>{S._mem=!S._mem;const b=layer.querySelector('[data-a="mem"]');if(b)b.setAttribute('aria-checked',!!S._mem);},
+ 'amount-next':()=>go('how'),
+ 'pick-contact':el=>{const c=CONTACTS[+el.dataset.i];S.send.to=c.p;S.send.name=c.n;go('verify');},
+ 'payee-next':()=>{S.send.name=payee(S.send.to);go('verify');},
+ 'scan-ok':el=>{if(cur().n!=='scan')return;S.send.name=el.dataset.v;S.send.to='';toast('QR code lu',el.dataset.v+' · bénéficiaire vérifié','ok');stack.pop();go('verify');},
+ 'send-remote':()=>{const s=S.send,a=parse(s.amt);startAuth('Confirmez l’envoi',[['Montant',eur(a)],['À',esc(s.name)],['Depuis','En ligne','var(--de)']],()=>doSend('remote',s.name,'on'));},
+ nfc:()=>{const s=S.send,p=s.pocket||pocketFor(),a=parse(s.amt);startAuth('Confirmez l’envoi sans contact',[['Montant',eur(a)],...(s.msg?[['Message',esc(s.msg)]]:[]),['Depuis',POCK[p].name,POCK[p].col],['Mode',p==='off'?'Hors ligne':'En ligne']],()=>{stack.push({n:'approach'});render(true);});},
+ 'nfc-touch':()=>{if(cur().n!=='approach')return;const p=S.send.pocket||pocketFor();doSend('nfc',p==='off'?'':'Paul Bernard',p);},
+ // merchant
+ merchant:el=>{const m=MERCHANTS[+el.dataset.i];S.merch={n:m.n,a:m.a,pocket:pocketFor()};vibrate();root('merchant');},
+ 'merch-refuse':()=>{toast('Paiement refusé','Rien n’a été payé. Le terminal affiche « refusé ».','err');root('home');},
+ 'merch-auth':()=>{const m=S.merch;S.pending={title:'Payer '+eur(m.a),lines:[]};bioOverlay(()=>{const p=m.pocket;let t;if(p==='off'){S.off=r2(S.off-m.a);t=addTx(S.txOff,mk(m.n,'Paiement en magasin · hors ligne',-m.a,null,{mode:'off'}));}else{const comp=m.comp||0;if(comp>0){S.cc=r2(S.cc-comp);addTx(S.txC,mk('Complément paiement D€','Vers votre D€ en ligne · '+m.n,-comp));addTx(S.txD,mk('Complément automatique','Depuis le compte courant',comp));}S.on=r2(S.on+comp-m.a);t=addTx(S.txD,mk(m.n,'Paiement en magasin'+(comp?` · dont ${eur(comp)} complétés`:''),-m.a,null,{mode:'on',comp}));}S.last=t;vibrate();stack=[{n:'home'},{n:'paid'}];render(true);});},
+ // transfer
+ 'transfer-from':el=>{S.tr={from:el.dataset.v,to:'on',amt:''};root('transfer');},
+ 'pick-from':()=>pickSheet('from'),'pick-to':()=>pickSheet('to'),
+ 'set-tr':el=>{const w=el.dataset.w,v=el.dataset.v,o=w==='from'?'to':'from';if(S.tr[o]===v)S.tr[o]=S.tr[w];S.tr[w]=v;closeLayer();render();},
+ 'tr-swap':()=>{const f=S.tr.from;S.tr.from=S.tr.to;S.tr.to=f;render();},
+ 'tr-max':()=>{S.tr.amt=String(trCalc().max).replace('.',',');render();},
+ 'tr-auth':()=>{const c=trCalc();if(c.err||c.a<=0)return;const {from:f,to:t}=S.tr,a=c.a;const name=RULE(f,t);
+  startAuth('Confirmez : '+name.toLowerCase(),[['Montant',trUnit()(a)],['Depuis',POCK[f].name,POCK[f].col],['Vers',POCK[t].name,POCK[t].col]],()=>{
+   S[f]=r2(S[f]-a);S[t]=r2(S[t]+a);const L={cc:S.txC,on:S.txD,off:S.txOff};
+   addTx(L[f],mk(name,'Vers '+POCK[t].name,-a));addTx(L[t],mk(name,'Depuis '+POCK[f].name,a));
+   S.last={headline:`${trUnit()(a)} : ${name.toLowerCase()}`,moved:[f,t]};S.tr.amt='';stack=[{n:'transfer'},{n:'trOk'}];render(true);});},
+ // misc
+ 'auth-ok':()=>authDone(),
+ txlast:()=>go('tx',{id:S.last.id,s:S.last.mode==='off'?'off':'on'}),
+ dispute:()=>toast('Signaler un problème','Votre demande serait transmise au support du pilote.'),
+ copy:el=>{const v=el.dataset.v;const ok=()=>toast('Copié',v,'ok');try{navigator.clipboard.writeText(v).then(ok,ok);}catch(e){ok();}},
+ 'sheet-bg':(el,e)=>{if(e.target===el)closeLayer();}
+};
+// ======================= V2 : retours du 04/11 =======================
+const isRoot=()=>stack.length===1;
+const sectionT=(t,right='')=>`<div class="between" style="margin-top:4px"><h3 class="h2s">${t}</h3>${right}</div>`;
+const rowLink=(title,sub,a,icn,col='var(--de)',extra='')=>`<button class="ft" data-a="${a}" ${extra}>${icn?`<span class="bubble" style="width:36px;height:36px;background:var(--surface-2,${col==='var(--danger)'?'var(--danger-soft)':col==='var(--brand)'?'var(--brand-soft)':'var(--de-soft)'})">${ic(icn,18,col)}</span>`:''}<span class="grow"><span class="b" style="display:block;${col==='var(--danger)'?'color:var(--danger)':''}">${title}</span>${sub?`<span class="cap muted">${sub}</span>`:''}</span>${ic('chev',18,'var(--fg2)')}</button>`;
+const swK=(path,t,d,dis)=>{const v=path.split('.').reduce((o,k)=>o[k],S);return `<button class="toggle" role="switch" aria-checked="${!!v}" data-a="swk" data-k="${path}" ${dis?'disabled style="opacity:.6"':''}><span class="grow"><span class="b" style="display:block">${t}</span>${d?`<span class="cap muted">${d}</span>`:''}</span><span class="switch"></span></button>`;};
+const chips=(items,a,curv)=>`<div class="chips">${items.map(([v,l])=>`<button class="chipbtn ${String(curv)===String(v)?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}</div>`;
+
+// ---------- Actions rapides ----------
+const QA={send:['Envoyer des D€','up','start-send'],pay:['Payer en D€','nfc','go:payready'],topup:['Alimenter','db','tr','cc','on'],back:['Reverser','down','tr','on','cc'],load:['Charger','phone','tr','on','off'],unload:['Décharger','up','tr','off','on'],qr:['QR code','qr','qr-start']};
+const qaBtn=k=>{const q=QA[k];return `<button data-a="${q[2]}" ${q[3]?`data-f="${q[3]}" data-t2="${q[4]}"`:''}><span class="c">${ic(q[1],24,'#fff')}</span>${q[0]}</button>`;};
+function favSheet(){sheet(`<h3 class="t">Actions rapides</h3><p class="cap muted" style="margin:0">Choisissez 4 actions pour votre accueil (${S.favs.length}/4).</p>
+ ${Object.keys(QA).map(k=>{const on=S.favs.includes(k);const full=!on&&S.favs.length>=4;return `<button class="toggle" role="switch" aria-checked="${on}" data-a="fav" data-v="${k}" ${full?'disabled style="opacity:.45"':''}><span class="bubble" style="width:36px;height:36px;background:var(--de-soft)">${ic(QA[k][1],18,'var(--de)')}</span><span class="grow b">${QA[k][0]}</span><span class="switch"></span></button>`}).join('')}
+ ${btn('Valider','close-sheet','primary de',S.favs.length===4?'':'disabled')}`);}
+
+// ---------- ACCUEIL ----------
+const HQA={de:[['Payer','nfc','go:payready',1],['Envoyer','send','start-send',1],['Charger','down','tr',0,'cc','on'],['Décharger','up','tr',0,'on','cc']],
+ cc:[['Charger','down','cc-charge',0],['Décharger','up','go:wire',0],['Entre mes comptes','swap','tr',0,'cc','on']]};
+V.home=()=>{const v=S.view||'de';const low=S.cc<100&&!S.ccBlocked;
+ const pk=key=>{const on=key==='on';const val=S[key],max=on?S.limit:S.offLimit;
+  if(!on&&!S.offEnabled)return `<div class="pk"><span class="row" style="gap:8px">${ic('phone',20,'var(--fg2)')}<span class="b" style="font-size:16px">Ce téléphone</span></span><span class="cap muted">Paiement hors ligne désactivé</span><button class="chipbtn" data-a="off-enable" style="align-self:flex-start;margin-top:auto">Réactiver</button></div>`;
+  return `<button class="pk" data-a="go:${on?'pocketOn':'pocketOff'}" aria-label="${on?'En ligne':'Ce téléphone'} : ${moneyD(val)}">${!on&&S.offBlocked?'<span class="badge-err">Bloqué</span>':''}<span class="row" style="gap:8px">${ic(on?'net':'phone',20,'var(--de)')}<span class="b" style="font-size:16px">${on?'En ligne':'Ce téléphone'}</span></span><span class="amt">${moneyD(val)}</span>${gauge(val,max)}<span class="cap muted">Plafond ${deu(max)}</span></button>`;};
+ const list=v==='de'?allRecent().slice(0,4):S.txC.slice(0,4);
+ return `<div class="content pad hm ${v}" id="hm" style="gap:16px;padding-top:0">
+ <div class="topbar"><button class="logo" data-a="root:home" aria-label="Accueil"><img src="${LOGO}" alt="" width="34" height="34"><span>BPCE</span></button><div class="row" style="gap:4px"><button class="bell" data-a="notifs" aria-label="Notifications (1 nouvelle)">${ic('bell',24,'var(--fg)')}<span class="dot"></span></button><button class="iconbtn" data-a="go:settings" aria-label="Réglages">${ic('settings',24,'var(--fg)')}</button><button class="avatarbtn" data-a="go:profile" aria-label="Mon profil">${ic('user',22)}</button></div></div>
+ <div class="hseg" role="tablist" aria-label="Choisir le compte"><button role="tab" aria-selected="${v==='cc'}" class="${v==='cc'?'on':''}" data-a="hview" data-v="cc">Compte courant</button><button role="tab" aria-selected="${v==='de'}" class="${v==='de'?'on':''}" data-a="hview" data-v="de">Euro numérique</button></div>
+ ${netBanner()}${S.offBlocked&&v==='de'?banner('Votre argent hors ligne est bloqué suite à une déclaration de perte ou de vol.','err'):''}
+ ${low?`<div class="banner b-warn">${ic('info',20,'var(--warn)')}<div class="lowbn"><div>${S.cc===0?'Votre compte courant est vide.':'Votre compte courant est presque vide ('+eur(S.cc)+').'} Il sert à charger vos D€ et au complément automatique.</div><button class="cta" data-a="go:card">Alimenter par carte</button></div></div>`:''}
+ <div class="hswipe">${v==='de'?`<div class="pockets">${pk('on')}${pk('off')}</div>`:
+ `<div class="ccbal"><div class="between"><span class="cap muted">Solde compte courant</span><button class="iconbtn" data-a="go:cc" aria-label="Gérer mon compte courant">${ic('settings',22,'var(--cc)')}</button></div><div class="amtxl" style="color:var(--fg)">${money(S.cc)}${S.net?'':'*'}</div>${S.ccBlocked?'<span class="badge-err" style="position:static;align-self:flex-start">Bloqué</span>':''}<div class="cap muted num">FR76 •••• •••• 4521</div></div>
+ ${low?`<div class="row" style="gap:8px"><button class="btn secondary" style="height:46px" data-a="go:rib">${ic('doc',18)}Voir mon RIB</button><button class="btn secondary" style="height:46px;font-size:14px;white-space:nowrap;padding:0 8px" data-a="go:card">${ic('card',18)}Alimenter par carte</button></div>`:''}`}</div>
+ <div class="qround ${v==='cc'?'three':''}">${HQA[v].map(q=>{const dis=!S.net&&!q[3]||(v==='cc'&&S.ccBlocked&&q[2]!=='cc-charge');return `<button data-a="${q[2]}" ${q[4]?`data-f="${q[4]}" data-t2="${q[5]}"`:''} ${dis?'disabled aria-disabled="true"':''}><span class="c">${ic(q[1],24,'#fff')}</span>${q[0]}</button>`}).join('')}</div>${!S.net?'<div class="cap muted center" style="margin-top:-8px">Sans réseau : seuls Payer et Envoyer (sans contact, avec Ce téléphone) sont possibles.</div>':''}
+ <div style="display:flex;flex-direction:column;gap:4px">${sectionT('Dernières opérations',`<button class="b" style="color:var(--acc)" data-a="${v==='de'?'go:ops':'go:cc'}">Tout voir</button>`)}
+ <div>${list.length?list.map(t=>txRow(t,v==='de'?t.sp:'cc')).join(''):'<p class="cap muted" style="margin:8px 0">Aucune opération pour l’instant.</p>'}</div></div>
+ ${S.net?'':'<div class="cap muted">* Dernier solde connu</div>'}
+ </div>`};
+
+// ---------- TRANSFÉRER ----------
+const VERB=(f,t)=>(RULE(f,t)||'Transférer').split(' ')[0];
+const trUnit=()=>S.tr.to==='cc'?eur:deu;
+const trAfter=(key,c)=>{const ok=c.a>0&&!c.err;const {from:f}=S.tr;const after=ok?r2(S[key]+(key===f?-c.a:c.a)):S[key];const u=unit(key);const cap=key==='on'?` · plafond ${deu(S.limit)}`:key==='off'?` · plafond ${deu(S.offLimit)}`:'';
+ return ok?`<span class="muted">${u(S[key])}</span> → <b>${u(after)}</b>${cap}`:`Plafond ${key==='on'?deu(S.limit):key==='off'?deu(S.offLimit):'—'}`.replace('Plafond —','Monnaie bancaire');};
+const trCard=(lab,key,a,c,id)=>{const p=POCK[key];return `<button class="trcard ${key==='cc'?'cc':''}" data-a="${a}">${ic(p.icon,20,p.col)}<div class="grow"><div class="cap muted">${lab}</div><div class="b">${p.name} · ${unit(key)(S[key])}</div><div class="cap muted num" id="${id}">${trAfter(key,c)}</div></div><span class="capm" style="color:${p.col}">Changer</span></button>`;};
+const trEnd=(lab,key,act,c,id)=>{const p=POCK[key];return `<button class="bk-end" data-a="${act}" aria-label="${lab} : ${p.name}, changer"><span class="bk-lab">${lab}</span><span class="bk-name">${ic(p.icon,22,p.col)}${p.name}${ic('chevd',18,'var(--fg2)')}</span><span class="bk-id num">${key==='cc'?'IBAN FR76 •••• •••• 4521':'DEAN EU89 •••• 0101'}</span><span class="bk-sub num" id="${id}">${trAfter(key,c)}</span></button>`;};
+V.transfer=()=>{const {from:f,to:t}=S.tr;const c=trCalc();const name=RULE(f,t)||'Transférer';const ok=c.a>0&&!c.err;const u=trUnit();const cu=t==='cc'?'€':'D€';
+ return `<div class="bk">${isRoot()?'':`<div class="appbar pad"><button class="iconbtn" data-a="back" aria-label="Retour">${ic('back')}</button><div style="flex:1"><h1>Entre mes comptes</h1><div class="sub">${name}</div></div><button class="iconbtn" data-a="root:home" aria-label="Retour à l’accueil">${ic('home',22,'var(--fg2)')}</button></div>`}
+ <div class="content pad bk-body">${isRoot()?`<div class="bk-top">Transférer<div class="sub" style="font-size:13px;font-weight:500;color:var(--de)">${name}</div></div>`:''}${netBanner()}
+ ${trEnd('De',f,'pick-from',c,'trsf')}
+ <div class="bk-amt ${c.err?'err':''} ${c.a>0?'':'empty'}" id="ftr"><label for="tamt" class="sr">Montant à transférer en ${cu}</label><label class="amtsq" for="tamt"><input id="tamt" class="amtin" data-in="tamt" value="${esc(S.tr.amt)}" inputmode="decimal" placeholder="0" autocomplete="off" ${S.net?'':'disabled'}><span class="tunit">${cu}</span></label>
+ <span class="help" id="tamth">${c.err||(S.net&&c.max>0?`Maximum ${u(c.max)}`:'')}</span>${S.net&&c.max>0?`<button class="bk-max" data-a="tr-max">Tout transférer</button>`:''}</div>
+ <div class="track ${ok?'ready':''}" id="track"><span class="rail"><i class="fill" id="tfill"></i><span class="arr">${ic('down',22,'currentColor')}</span></span><button class="coin" id="tcoin" data-a="tr-auth" ${ok?'':'disabled'} aria-label="${ok?VERB(f,t)+' '+u(c.a)+' : glisser vers le bas ou appuyer':'Saisissez un montant'}">${ic('check',28,'#fff')}</button><button class="trswap" data-a="tr-swap" aria-label="Inverser départ et destination">${ic('swapv',18,'var(--fg2)')}</button></div>
+ ${trEnd('Vers',t,'pick-to',c,'trst')}
+ <button class="bk-more" data-a="tr-info">Plus d’informations</button>
+ </div></div>${isRoot()?tabbar('transfer'):''}`};
+function afterCard(){return '';}
+trRefresh=function(){const c=trCalc();const {from:f,to:t}=S.tr;const u=trUnit();const h=document.getElementById('tamth'),fd=document.getElementById('ftr'),coin=document.getElementById('tcoin'),tr=document.getElementById('track');if(!h)return;
+ const cu=t==='cc'?'€':'D€';h.textContent=c.err||(S.net&&c.max>0?`Maximum ${u(c.max)}`:'');fd.classList.toggle('err',!!c.err);fd.classList.toggle('empty',!(c.a>0));const ok=c.a>0&&!c.err;
+ coin.disabled=!ok;coin.setAttribute('aria-label',ok?VERB(f,t)+' '+u(c.a)+' : glisser vers le bas ou appuyer':'Saisissez un montant');tr.classList.toggle('ready',ok);
+ 
+ const sf=document.getElementById('trsf'),st=document.getElementById('trst');if(sf)sf.innerHTML=trAfter(f,c);if(st)st.innerHTML=trAfter(t,c);
+ };
+// glisser entre les comptes sur l'accueil
+(function(){let sx=null,sy=0;const app=document.getElementById('app');
+ app.addEventListener('pointerdown',e=>{if(cur().n!=='home'||e.target.closest('input'))return;sx=e.clientX;sy=e.clientY;});
+ app.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const nv=dx<0?'de':'cc';if((S.view||'de')!==nv){S.view=nv;S._noClickHome=true;render();setTimeout(()=>{S._noClickHome=false;},50);}}});
+ app.addEventListener('click',e=>{if(S._noClickHome){S._noClickHome=false;e.stopPropagation();e.preventDefault();}},true);})();
+// glisser pour valider
+(function(){let drag=null;const app=document.getElementById('app');
+ app.addEventListener('pointerdown',e=>{const coin=e.target.closest('#tcoin');if(!coin||coin.disabled)return;const tr=document.getElementById('track');const rail=tr.querySelector('.rail');
+  drag={coin,tr,fill:document.getElementById('tfill'),y0:e.clientY,max:rail.offsetHeight-coin.offsetHeight,dy:0,moved:false,id:e.pointerId};coin.setPointerCapture(e.pointerId);coin.classList.add('drag');});
+ app.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.dy=Math.max(0,Math.min(drag.max,e.clientY-drag.y0));if(drag.dy>4)drag.moved=true;drag.coin.style.transform=`translateY(${drag.dy}px)`;drag.fill.style.height=(drag.dy+drag.coin.offsetHeight/2)+'px';});
+ const end=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.coin.classList.remove('drag');
+  if(d.moved&&d.dy>=d.max*0.85){d.coin.style.transform=`translateY(${d.max}px)`;d.fill.style.height='100%';d.tr.classList.add('done');vibrate();S._swiped=true;setTimeout(()=>A['tr-auth'](),280);}
+  else{d.coin.style.transform='';d.fill.style.height='0';if(d.moved)S._noClick=true;}};
+ app.addEventListener('pointerup',end);app.addEventListener('pointercancel',end);
+ app.addEventListener('click',e=>{if(S._noClick&&e.target.closest('#tcoin')){S._noClick=false;e.stopPropagation();e.preventDefault();}if(S._swiped&&e.target.closest('#tcoin')){S._swiped=false;e.stopPropagation();e.preventDefault();}},true);})();
+const _trCalc=trCalc;trCalc=function(){const r=_trCalc();const {from:f,to:t}=S.tr;
+ if(f==='cc'&&S.ccBlocked)r.err='Votre compte courant est bloqué. Débloquez-le pour transférer.';
+ if((f==='off'||t==='off')&&!S.offEnabled)r.err='La poche hors ligne est désactivée sur ce téléphone.';
+ if((f==='off'||t==='off')&&S.offBlocked)r.err='La poche hors ligne est bloquée (perte ou vol déclaré).';
+ return r;};
+V.trOk=()=>{const t=S.last;return `<div class="content pad" style="padding-top:16px;gap:12px"><div class="hero pop" style="background:var(--ok-soft)">${ic('check',42,'var(--ok)')}</div><h3 class="t center">${t.headline}</h3>
+ <div class="card" style="gap:8px"><div class="capm muted">Vos soldes</div>${['cc','on','off'].map(k=>kv(POCK[k].name,unit(k)(S[k]),t.moved.includes(k)?POCK[k].col:null)).join('')}</div>
+ <p class="cap muted center" style="margin:0">L’opération apparaît dans l’historique de chaque solde concerné.</p></div><div class="actions pad">${btn('Terminé','tr-done')}${btn('Nouveau transfert','tr-again','link')}</div>`};
+
+// ---------- COMPTE COURANT ----------
+V.cc=()=>`${appbar('Compte courant')}<div class="content pad"><div class="sec cc"><div class="row" style="gap:6px"><span class="cap muted num">FR76 3000 7999 9912 3456 7845 21</span><button class="copybtn" data-a="copy" data-v="FR76 3000 7999 9912 3456 7845 21" aria-label="Copier l’IBAN">${ic('copy',16,'var(--brand)')}</button></div><div class="amtxl">${money(S.cc)}</div><div class="cap muted">Monnaie bancaire · sert à alimenter et récupérer vos D€</div></div>
+ ${S.ccBlocked?banner('Compte bloqué : virements, alimentations et complément automatique sont suspendus.','err'):''}
+ <div class="qround" style="justify-content:space-between">${[['Par carte','card','go:card'],['Virement','out','go:wire'],['Vers En ligne','net','tr-cc'],['Mon RIB','doc','go:rib']].map(x=>`<button data-a="${x[2]}" ${S.ccBlocked&&x[2]!=='go:rib'?'disabled style="opacity:.45"':''}><span class="c" style="background:var(--cc);box-shadow:none">${ic(x[1],22,'#fff')}</span>${x[0]}</button>`).join('')}</div>
+ <div class="card" style="gap:0;padding:6px 12px">
+ ${[['Gérer mes bénéficiaires','go:benef','user'],['Relevés de compte','go:statements','doc'],[S.ccBlocked?'Débloquer mon compte':'Bloquer mon compte','cc-block','lock'],['Informations réglementaires','go:reg','info'],['Clôturer mon compte','go:closecc','close']].map(x=>`<button class="tx" data-a="${x[1]}"><span class="bubble" style="width:36px;height:36px;background:var(--cc-soft)">${ic(x[2],18,x[1]==='go:closecc'?'var(--danger)':'var(--cc)')}</span><span class="grow b" style="${x[1]==='go:closecc'?'color:var(--danger)':''}">${x[0]}</span>${ic('chev',18,'var(--fg2)')}</button>`).join('')}</div>
+ <h3 class="h2s">Historique</h3><div>${history(S.txC,'cc')}</div></div>`;
+V.card=()=>{const a=parse(S.cardAmt);return `${appbar('Alimenter par carte')}<div class="content pad"><p class="muted" style="margin:0">Ajoutez de l’argent sur votre compte courant avec une carte bancaire.</p>
+ <div class="field"><label for="camt">Montant</label><input id="camt" data-in="cardAmt" value="${esc(S.cardAmt)}" inputmode="decimal" placeholder="0,00 €"></div>
+ ${chips([[50,'50 €'],[100,'100 €'],[200,'200 €']],'card-quick',S.cardAmt)}
+ <div class="ft">${ic('card',22,'var(--brand)')}<div class="grow"><div class="b">Visa •••• 4242</div><div class="cap muted">Carte enregistrée · expire 08/28</div></div>${ic('checkc',20,'var(--brand)')}</div>
+ <button class="capm" style="color:var(--brand);text-align:left" data-a="soon-card">+ Utiliser une autre carte</button>
+ ${banner('Option du partenaire Xpollens. Des frais peuvent s’appliquer selon les conditions du pilote.')}
+ </div><div class="actions pad"><button class="btn primary" data-a="card-go" id="cardbtn" ${a>0?'':'disabled'}>Alimenter${a>0?' '+eur(a):''}</button></div>`};
+V.wire=()=>{const a=parse(S.wire.amt);const b=S.benef[S.wire.b];const err=a>S.cc?`Solde insuffisant : ${eur(S.cc)} disponibles.`:'';return `${appbar('Faire un virement')}<div class="content pad"><div class="capm muted">Bénéficiaire</div>
+ ${S.benef.map((x,i)=>`<button class="option" data-a="wire-b" data-v="${i}" style="${S.wire.b===i?'border:2px solid var(--brand)':''}"><span class="bubble" style="background:var(--brand-soft)">${ic('user',20,'var(--brand)')}</span><span class="grow"><span class="b" style="display:block">${esc(x.n)}</span><span class="cap muted">${esc(x.iban)}</span></span>${ic(S.wire.b===i?'checkc':'ring',20,S.wire.b===i?'var(--brand)':'var(--fg2)')}</button>`).join('')}
+ <button class="capm" style="color:var(--brand);text-align:left" data-a="go:benef">+ Ajouter un bénéficiaire</button>
+ <div class="field ${err?'err':''}"><label for="wamt">Montant</label><input id="wamt" data-in="wireAmt" value="${esc(S.wire.amt)}" inputmode="decimal" placeholder="0,00 €"><span class="help" id="wh">${err||'Virement instantané, gratuit'}</span></div>
+ </div><div class="actions pad"><button class="btn primary" data-a="wire-go" id="wirebtn" ${a>0&&!err&&b?'':'disabled'}>Envoyer${a>0&&!err?' '+eur(a):''}</button></div>`};
+V.benef=()=>`${appbar('Mes bénéficiaires')}<div class="content pad">${S.benef.map((x,i)=>`<div class="ft"><span class="bubble" style="background:var(--brand-soft)">${ic('user',20,'var(--brand)')}</span><div class="grow"><div class="b">${esc(x.n)}</div><div class="cap muted">${esc(x.iban)}${x.ok?' · nom vérifié':''}</div></div><button class="iconbtn" data-a="benef-del" data-v="${i}" aria-label="Supprimer ${esc(x.n)}">${ic('close',18,'var(--danger)')}</button></div>`).join('')}
+ <div class="card" style="gap:10px"><div class="b">Ajouter un bénéficiaire</div><div class="field"><label for="bn">Nom</label><input id="bn" placeholder="Prénom Nom"></div><div class="field"><label for="bi">IBAN</label><input id="bi" placeholder="FR76 …"></div>${btn('Vérifier et ajouter','benef-add','secondary')}<div class="cap muted">Le nom est comparé à celui du titulaire du compte avant l’ajout (vérification du bénéficiaire).</div></div></div>`;
+V.statements=()=>`${appbar('Relevés de compte')}<div class="content pad"><p class="muted" style="margin:0">Choisissez une période.</p>
+ ${chips([['2026-10','Octobre 2026'],['2026-09','Septembre 2026'],['2026-08','Août 2026'],['custom','Autre période']],'stmt',S.stmt)}
+ ${S.stmt==='custom'?`<div class="row" style="gap:8px"><div class="field grow"><label for="d1">Du</label><input id="d1" type="date" value="2026-09-01"></div><div class="field grow"><label for="d2">Au</label><input id="d2" type="date" value="2026-10-31"></div></div>`:''}
+ ${chips([['pdf','PDF'],['csv','CSV (format ouvert)']],'stmtfmt',S.stmtFmt)}
+ </div><div class="actions pad">${btn(ic('down',18,'#fff')+' Télécharger','stmt-go')}</div>`;
+V.reg=()=>`${appbar('Informations réglementaires')}<div class="content pad">${[['FICOBA','Votre compte est déclaré au fichier national des comptes bancaires (FICOBA) tenu par l’administration fiscale.'],['FATCA / EAI','Échange automatique d’informations fiscales : nous pouvons vous demander votre résidence fiscale et la transmettre aux autorités compétentes.'],['LCB-FT','Lutte contre le blanchiment et le financement du terrorisme : certaines opérations peuvent être contrôlées et des justificatifs demandés.'],['Audit et conservation','Vos données et opérations sont conservées pendant les durées légales, puis supprimées. À la fin de l’expérimentation, vous serez informé des modalités de conservation ou de suppression.']].map(x=>`<details class="card" style="gap:6px"><summary class="b">${x[0]}</summary><div class="cap muted">${x[1]}</div></details>`).join('')}
+ <div class="cap muted">Textes indicatifs à faire valider par la conformité BPCE / Xpollens.</div></div>`;
+V.closecc=()=>`${appbar('Clôturer mon compte courant')}<div class="content pad">${banner('Le compte courant est le compte lié à vos D€. Sans lui, vous ne pourrez plus alimenter ni récupérer vos D€, et les automatismes seront désactivés.','warn')}
+ <div class="card" style="gap:8px"><div class="b">Avant la clôture</div>${kv('Solde à transférer',eur(S.cc))}<div class="cap muted">Le solde sera viré vers votre banque habituelle (Claire Martin · FR76 1027 •••• 8812).</div></div>
+ ${swK('closeOk','Je comprends les conséquences','Clôture définitive à la date d’effet. Relevés et justificatifs restent disponibles.')}
+ </div><div class="actions pad">${btn('Demander la clôture','closecc-go','primary',S.closeOk?'':'disabled')}</div>`;
+V.done=()=>{const d=cur().p||{};return `<div class="content pad" style="padding-top:16px;gap:12px"><div class="hero pop" style="background:${d.err?'var(--warn-soft)':'var(--ok-soft)'}">${ic(d.err?'info':'check',42,d.err?'var(--warn)':'var(--ok)')}</div><h3 class="t center">${d.title||'C’est fait'}</h3><p class="muted center" style="margin:0">${d.text||''}</p>${d.card||''}</div><div class="actions pad">${btn(d.cta||'Terminé','done-back')}${d.undo?btn(d.undo,'done-undo','link'):''}</div>`};
+
+// ---------- HISTORIQUE ----------
+V.ops=()=>`${isRoot()?'':appbar('Historique euro numérique')}<div class="content pad" style="gap:12px">${isRoot()?'<h2 class="t" style="padding-top:12px">Historique</h2>':''}${netBanner()}
+ <div class="seg" role="tablist"><button class="${S.hist==='on'?'on':''}" data-a="hist" data-v="on" role="tab" aria-selected="${S.hist==='on'}">En ligne</button><button class="${S.hist==='off'?'on':''}" data-a="hist" data-v="off" role="tab" aria-selected="${S.hist==='off'}">Ce téléphone</button></div>
+ ${S.hist==='off'?'<div class="cap muted">Les opérations hors ligne sont conservées sur ce téléphone uniquement.</div>':''}
+ <div>${S.hist==='on'?history(S.txD,'on'):history(S.txOff,'off')}</div></div>${tabbar('ops')}`;
+const refundable=t=>t.amt<0&&!/Transfert|Chargement|Déchargement|Alimenter|Reverser|Charger|Décharger|Complément|Depuis|Vers /.test(t.title+' '+t.sub);
+V.tx=()=>{const p=cur().p;const list=p.s==='on'?S.txD:p.s==='off'?S.txOff:S.txC;const t=list.find(x=>x.id===p.id)||S.last;const pos=t.amt>0;S._tx=t;S._txs=p.s;const eur=unit(p.s);
+ return `${appbar('Détail')}<div class="content pad" style="gap:12px"><div class="center"><div class="b">${esc(t.title)}</div><div class="amtxl">${pos?'+ ':'− '}${eur(Math.abs(t.amt))}</div><span class="chip" style="color:var(--ok)">Réussi</span></div>
+ <div class="card" style="gap:10px">${kv('Date',t.when)}${kv('Solde',p.s==='on'?'En ligne':p.s==='off'?'Ce téléphone':'Compte courant')}${kv('Libellé',esc(t.sub))}${p.s!=='cc'?kv('Mode',p.s==='off'?'Hors ligne':'En ligne'):''}${t.comp?kv('Complément',eur(t.comp)+' · compte courant'):''}${t.msg?kv('Message',esc(t.msg)):''}${t.refund?kv('Remboursement',t.refund,'var(--warn)'):''}${kv('Référence',t.ref)}</div>
+ ${refundable(t)&&!t.refund&&p.s!=='cc'?`<button class="btn secondary" data-a="refund">${ic('down',18)}Demander un remboursement</button>`:''}
+ <button class="btn secondary" data-a="dispute">${ic('flag',18)}Signaler un problème</button></div>`};
+const rfOk=()=>!!S.rf.why&&(S.rf.why!=='autre'||(S.rf.txt||'').trim().length>2);
+function refundSheet(){const t=S._tx;S.rf={type:'all',amt:'',why:'',txt:''};const draw=()=>sheet(`<h3 class="t">Demander un remboursement</h3><div class="cap muted">${esc(t.title)} · ${deu(Math.abs(t.amt))}</div>
+ <div class="seg" role="radiogroup" aria-label="Montant du remboursement">${[['all','Totalité'],['part','Une partie']].map(([v,l])=>`<button class="${S.rf.type===v?'on':''}" role="radio" aria-checked="${S.rf.type===v}" data-a="rf-type" data-v="${v}">${l}</button>`).join('')}</div>
+ ${S.rf.type==='part'?`<div class="field"><label for="rfa">Montant à rembourser</label><div class="inwrap"><input id="rfa" data-in="rfAmt" value="${esc(S.rf.amt)}" inputmode="decimal" placeholder="0,00"><span class="unit">D€</span></div><span class="help">Maximum ${deu(Math.abs(t.amt))}</span></div>`:''}
+ <div class="field"><label for="rfwhy">Motif</label><div class="selwrap"><select id="rfwhy" data-in="rfWhy"><option value="" ${S.rf.why?'':'selected'} disabled>Choisir un motif</option>${[['retour','Article retourné'],['double','Payé deux fois'],['nonrecu','Non reçu'],['autre','Autre']].map(([v,l])=>`<option value="${v}" ${S.rf.why===v?'selected':''}>${l}</option>`).join('')}</select>${ic('chevd',18,'var(--fg2)')}</div></div>
+ ${S.rf.why==='autre'?`<div class="field"><label for="rftxt">Précisez le motif</label><textarea id="rftxt" class="rfnote" data-in="rfTxt" maxlength="200" placeholder="Ex. : montant différent du ticket">${esc(S.rf.txt)}</textarea></div>`:''}
+ <div class="cap muted">La demande est envoyée à ${esc(t.title)}. Le remboursement arrivera sur ${S._txs==='off'?'Ce téléphone':'En ligne'}.</div>
+ <button class="btn primary de" data-a="rf-go" id="rfbtn" ${rfOk()?'':'disabled'}>Envoyer la demande</button>`);S._rfDraw=()=>{draw();const x=document.getElementById('rftxt');if(x&&S.rf.why==='autre'&&!S.rf.txt)x.focus();};S._rfDraw();}
+
+// ---------- AIDE ----------
+const FAQ=[['Qu’est-ce que l’euro numérique (D€) ?','Une monnaie émise par la Banque centrale européenne, comme les espèces, mais sous forme numérique. 1 D€ = 1 €.'],
+ ['Quelle différence entre En ligne et Ce téléphone ?','En ligne : vos D€ sur votre compte, utilisables avec du réseau. Ce téléphone : des D€ chargés sur l’appareil, utilisables même sans réseau.'],
+ ['Pourquoi un plafond ?','Le montant de D€ que l’on peut détenir est limité. Au-delà, l’excédent revient sur votre compte courant (déversement automatique).'],
+ ['À quoi sert mon DEAN ?','C’est l’identifiant de votre compte D€. Donnez-le pour recevoir des D€ si la personne ne peut pas utiliser votre alias (numéro de téléphone).'],
+ ['J’ai perdu mon téléphone, que faire ?','Déclarez la perte depuis Réglages › Ce téléphone ou appelez le service client. L’argent hors ligne de l’appareil est alors bloqué.'],
+ ['Comment demander un remboursement ?','Dans Historique, ouvrez le paiement concerné puis « Demander un remboursement ».']];
+V.help=()=>`${appbar('Aide et contact')}<div class="content pad" style="gap:12px">
+ <div class="card" style="gap:8px"><div class="b">Service client euro numérique</div><a class="btn primary" style="text-decoration:none" href="tel:0800000000">${ic('phone',18,'#fff')}0 800 00 00 00</a><div class="cap muted">Du lundi au vendredi, 8 h – 20 h. Appel gratuit. <b>Numéro fictif à remplacer par le numéro BPCE.</b></div>
+ <div class="cap muted">Perte ou vol : bloquez aussi depuis Réglages › Ce téléphone.</div></div>
+ <h3 class="h2s">Questions fréquentes</h3>
+ ${FAQ.map(q=>`<details class="card" style="gap:6px"><summary class="b">${q[0]}</summary><div class="cap muted">${q[1]}</div></details>`).join('')}
+ </div>`;
+// ---------- RÉGLAGES (barre) ----------
+V.settings=()=>`${isRoot()?'':appbar('Réglages')}<div class="content pad" style="gap:12px">${isRoot()?'<h2 class="t" style="padding-top:12px">Réglages</h2>':''}
+ <div class="card" style="gap:10px"><div class="cap muted">Identifiant de compte (DEAN)</div><div class="row"><span class="b num grow">EU89 3704 0044 0532 0130 01</span><button class="copybtn" data-a="copy" data-v="EU89 3704 0044 0532 0130 01" aria-label="Copier le DEAN">${ic('copy',18,'var(--de)')}</button></div></div>
+ ${rowLink('Alias (numéro de téléphone)',S.alias?esc(S.aliasVal||'+33 6 12 34 56 78'):'Aucun alias · Ajouter','go:aliasmng','phone')}
+ ${rowLink('Notifications','Paiements, alimentations, sécurité','go:notifset','bell')}
+ ${rowLink('En ligne',`${deu(S.on)} · complément ${S.rw?'activé':'désactivé'} · déversement ${S.wf?'activé':'désactivé'}`,'go:pocketOn','net')}
+ ${rowLink('Ce téléphone',S.offEnabled?(S.offBlocked?'Bloqué':`${deu(S.off)} · utilisable sans réseau`):'Désactivé','go:pocketOff','phone')}
+ ${rowLink('Compte courant','IBAN, carte, virements, relevés, blocage','go:cc','home','var(--brand)')}
+ ${rowLink('Aide et contact','FAQ, numéro du service client','go:help','info','var(--brand)')}
+ ${rowLink('En savoir plus sur l’euro numérique','','go:what','info')}
+ </div>${tabbar('settings')}`;
+V.aliasmng=()=>`${appbar('Alias')}<div class="content pad"><p class="muted" style="margin:0">Votre alias permet à vos proches de vous envoyer des D€ sans connaître votre DEAN.</p>
+ ${S.alias&&!S.aliasEdit?`<div class="card" style="gap:6px"><div class="cap muted">Alias actuel</div><div class="b" style="font-size:17px">${esc(S.aliasVal||'+33 6 12 34 56 78')}</div><div class="cap muted">Associé à votre D€ en ligne</div></div>
+ <div class="row" style="gap:8px">${btn('Modifier','alias-edit2','secondary')}<button class="btn secondary" style="border-color:var(--danger);color:var(--danger)" data-a="alias-del">Supprimer</button></div>`:
+ `<div class="field" id="falias"><label for="aliasin">Numéro de téléphone</label><input id="aliasin" data-in="alias" value="${esc(S.aliasEdit?S.aliasVal:'')}" placeholder="+33 6 …" inputmode="tel"><span class="help" id="aliash">Indicatif pays obligatoire. Numéro vérifié par SMS.</span></div>${btn(S.alias?'Enregistrer':'Ajouter cet alias','alias-save','primary de')}`}
+ ${banner('Votre alias sert uniquement aux paiements et à l’authentification, jamais à des fins commerciales.')}</div>`;
+V.notifset=()=>`${appbar('Notifications')}<div class="content pad"><div class="card" style="gap:0">${swK('notif.pay','Paiements envoyés et reçus','Réussis, refusés, remboursements')}<div class="sep"></div>${swK('notif.liq','Alimentations et automatismes','Transferts, complément et déversement automatiques')}<div class="sep"></div>${swK('notif.req','Paiements à valider','Demandes des commerçants en ligne')}<div class="sep"></div>${swK('notif.sec','Sécurité','Connexion, changement d’alias ou d’appareil · toujours active',true)}</div></div>`;
+const schedList=pk=>{const L=S.sched.filter(x=>x.pk===pk);return L.length?`<div class="card" style="gap:8px">${L.map(x=>`<div class="row"><span class="bubble" style="width:34px;height:34px;background:var(--de-soft)">${ic(x.mode==='date'?'cal':'gauge2',18,'var(--de)')}</span><div class="grow"><div class="b">${x.label}</div><div class="cap muted">${x.sub}</div></div><button class="iconbtn" data-a="sched-del" data-v="${x.id}" aria-label="Supprimer">${ic('close',18,'var(--danger)')}</button></div>`).join('')}</div>`:'<div class="cap muted">Aucun transfert programmé.</div>';};
+V.pocketOn=()=>`${appbar('En ligne')}<div class="content pad">
+ <div class="card" style="gap:6px"><div class="between"><span class="b">Solde</span><span class="amtm">${money(S.on)}</span></div>${gauge(S.on,S.limit)}<div class="cap muted">Plafond ${deu(S.limit)} · compte lié : compte courant</div></div>
+ ${sectionT('Automatismes')}<div class="card" style="gap:0">${sw('rw','Complément automatique','Si votre solde ne suffit pas au moment de payer, la différence est prélevée sur votre compte courant.')}<div class="sep"></div>${sw('wf','Déversement automatique','Si un paiement reçu vous fait dépasser votre plafond, l’excédent est versé sur votre compte courant.')}</div>
+ ${sectionT('Transferts programmés')}${schedList('on')}
+ <div class="row" style="gap:8px"><button class="btn secondary" style="height:46px" data-a="sched" data-pk="on" data-m="date">${ic('cal',18)}À une date</button><button class="btn secondary" style="height:46px" data-a="sched" data-pk="on" data-m="seuil">${ic('gauge2',18)}Selon un seuil</button></div>
+ ${sectionT('Fermeture')}${rowLink('Fermer mon compte euro numérique','En ligne et hors ligne, en une fois','close-all','close','var(--danger)')}</div>`;
+V.pocketOff=()=>`${appbar('Ce téléphone')}<div class="content pad">
+ ${!S.offEnabled?banner('La poche hors ligne est désactivée sur ce téléphone.','warn')+btn('Réactiver la poche hors ligne','off-enable','secondary'):`
+ <div class="card" style="gap:6px"><div class="between"><span class="b">Solde sur ce téléphone</span><span class="amtm">${money(S.off)}</span></div>${gauge(S.off,S.offLimit)}<div class="cap muted">Plafond ${deu(S.offLimit)} · utilisable sans réseau</div></div>
+ ${S.offBlocked?banner('Bloquée suite à une déclaration de perte ou de vol.','err')+btn('J’ai retrouvé mon téléphone : débloquer','off-unblock','secondary'):''}
+ ${banner('Le complément et le déversement automatiques ne s’appliquent pas à l’argent hors ligne.')}
+ ${sectionT('Transferts programmés')}<div class="cap muted" style="margin-top:-6px">Depuis votre D€ en ligne, exécutés quand le téléphone a du réseau.</div>${schedList('off')}
+ <div class="row" style="gap:8px"><button class="btn secondary" style="height:46px" data-a="sched" data-pk="off" data-m="date">${ic('cal',18)}À une date</button><button class="btn secondary" style="height:46px" data-a="sched" data-pk="off" data-m="seuil">${ic('gauge2',18)}Selon un seuil</button></div>
+ ${sectionT('Sécurité et fermeture')}
+ ${rowLink('Déclarer la perte ou le vol','Bloquer l’argent hors ligne de ce téléphone','go:lost','flag','var(--danger)')}
+ ${rowLink('Désactiver la poche hors ligne','Déchargement puis suppression de la fonction','go:offdisable','nonet','var(--danger)')}
+ ${rowLink('Fermer mon compte euro numérique hors ligne','Définitif sur ce téléphone','close-off','close','var(--danger)')}`}</div>`;
+V.schedule=()=>{const q=S.sq;const src=q.pk==='on'?'compte courant':'D€ en ligne',dst=q.pk==='on'?'D€ en ligne':'ce téléphone';const max=q.pk==='on'?S.limit:S.offLimit;
+ return `${appbar(q.mode==='date'?'Transfert à une date':'Transfert selon un seuil')}<div class="content pad">
+ <div class="ft">${ic('swapv',20,'var(--de)')}<div class="grow"><div class="cap muted">Mouvement</div><div class="b">Du ${src} vers ${dst}</div></div></div>
+ ${q.mode==='date'?`<div class="field"><label for="sqa">Montant</label><input id="sqa" data-in="sq.amt" value="${esc(q.amt)}" inputmode="decimal" placeholder="0,00 €"></div>
+ <div class="capm muted">Fréquence</div>${chips([['once','Une fois'],['week','Chaque semaine'],['month','Chaque mois']],'sq-freq',q.freq)}
+ <div class="field"><label for="sqd">${q.freq==='once'?'Date':'À partir du'}</label><input id="sqd" type="date" data-in="sq.date" value="${q.date}"></div>`:
+ `<div class="field"><label for="sqt">Quand le solde passe sous</label><input id="sqt" data-in="sq.th" value="${esc(q.th)}" inputmode="decimal" placeholder="0,00 €"></div>
+ <div class="field"><label for="sqa2">Recharger de</label><input id="sqa2" data-in="sq.amt" value="${esc(q.amt)}" inputmode="decimal" placeholder="0,00 €"><span class="help">Jamais au-delà du plafond de ${deu(max)}.</span></div>
+ ${banner('À distinguer du complément automatique : ici, la recharge se fait dès que le seuil est franchi, sans attendre un paiement.')}`}
+ </div><div class="actions pad">${btn('Programmer','sq-save','primary de')}</div>`};
+V.lost=()=>`${appbar('Perte ou vol du téléphone')}<div class="content pad">${banner('Normalement, vous faites cette déclaration depuis un autre appareil ou auprès du service client. Elle est montrée ici pour le pilote.','info')}
+ <div class="card" style="gap:8px"><div class="b">Ce qui va se passer</div><div class="cap">• L’argent hors ligne de ce téléphone (${deu(S.off)}) est bloqué : il ne peut plus être dépensé.</div><div class="cap">• Votre D€ en ligne et votre compte courant ne sont pas touchés.</div><div class="cap">• La récupération des fonds suit les règles de l’Eurosystème (à confirmer pour le pilote).</div></div>
+ </div><div class="actions pad"><button class="btn primary" style="background:var(--danger)" data-a="lost-go">Bloquer l’argent hors ligne</button></div>`;
+V.offdisable=()=>`${appbar('Désactiver la poche hors ligne')}<div class="content pad"><div class="card" style="gap:8px"><div class="b">Étapes</div><div class="cap">1. Les ${deu(S.off)} de ce téléphone sont déchargés vers votre D€ en ligne.</div><div class="cap">2. La fonction hors ligne est supprimée de ce téléphone.</div><div class="cap muted">Vous pourrez la réactiver plus tard.</div></div>
+ ${S.net?'':banner('Réseau nécessaire pour décharger.','net')}</div><div class="actions pad"><button class="btn primary" style="background:var(--danger)" data-a="offdisable-go" ${S.net?'':'disabled'}>Décharger et désactiver</button></div>`;
+V.closede=()=>{const all=cur().p.scope==='all';return `${appbar(all?'Fermer mon compte euro numérique':'Fermer le compte hors ligne')}<div class="content pad">
+ <div class="card" style="gap:8px"><div class="b">Soldes à récupérer</div>${all?kv('En ligne',eur(S.on)):''}${kv('Hors ligne',eur(S.off))}<div class="cap muted">${all?'Ils seront versés sur votre compte courant.':'Ils seront déchargés vers votre D€ en ligne.'}</div></div>
+ <div class="card" style="gap:6px"><div class="b">Conséquences</div>${all?'<div class="cap">• Votre DEAN et votre alias seront désactivés.</div><div class="cap">• Vous ne pourrez plus payer ni recevoir de D€.</div><div class="cap">• Il faudra refaire une ouverture pour revenir.</div><div class="cap">• Certaines informations sont conservées selon la loi.</div>':'<div class="cap">• Ce téléphone ne pourra plus payer sans réseau.</div><div class="cap">• Votre D€ en ligne reste ouvert.</div>'}</div>
+ ${(S.off>0&&!S.net)?banner('Réseau nécessaire : le solde hors ligne doit d’abord être déchargé.','net'):''}
+ ${swK('closeOk','Je comprends les conséquences','')}
+ </div><div class="actions pad"><button class="btn primary" style="background:var(--danger)" data-a="closede-go" ${S.closeOk&&!(S.off>0&&!S.net)?'':'disabled'}>Fermer</button></div>`};
+
+// ---------- PROFIL (avatar) ----------
+V.profile=()=>`${appbar('Mon profil')}<div class="content pad">
+ ${sectionT('Langue')}<div class="seg">${[['fr','Français'],['en','English']].map(l=>`<button class="${S.lang===l[0]?'on':''}" data-a="lang" data-v="${l[0]}">${l[1]}</button>`).join('')}</div>
+ ${sectionT('Sécurité')}<div class="card" style="gap:0">${swK('bio','Biométrie','Face ID ou empreinte pour se connecter et valider')}<div class="sep"></div><button class="tx" data-a="go:pinchange"><span class="grow b">Changer mon code à 6 chiffres</span>${ic('chev',18,'var(--fg2)')}</button></div>
+ ${sectionT('Affichage et accessibilité')}<div class="card" style="gap:0">${swK('dark','Mode sombre','')}<div class="sep"></div>${swK('large','Texte plus grand','')}<div class="sep"></div>${swK('calm','Réduire les animations','')}<div class="sep"></div>${swK('hide','Masquer les soldes','Utile dans les lieux publics')}</div>
+ <div class="cap muted">Le paramétrage d’accessibilité du téléphone (taille du texte, lecteur d’écran) est aussi respecté.</div>${rowLink('Aide et contact','FAQ, numéro du service client','go:help','info','var(--brand)')}</div>`;
+V.pinchange=()=>`${appbar('Changer mon code')}<div class="content pad" style="gap:12px"><h3 class="t center">${S.np.step===1?'Nouveau code':'Confirmez le code'}</h3>
+ <div class="dots">${Array.from({length:6},(_,i)=>`<i class="${i<S.np.v.length?'on':''}"></i>`).join('')}</div>
+ <div class="keypad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button data-a="np" data-k="${k}" class="${k==='⌫'?'small':''}">${k==='⌫'?'Effacer':k}</button>`).join('')}</div></div>`;
+
+// ---------- actions V2 ----------
+Object.assign(A,{
+ 'go:profile':()=>go('profile'),
+ hview:el=>{S.view=el.dataset.v;render();},
+ 'alias-usetel':()=>{S.aliasVal=S.form.tel;render();},
+ 'cc-charge':()=>sheet(`<h3 class="t">Charger mon compte courant</h3>${rowLink('Par carte bancaire','Immédiat · carte enregistrée ou nouvelle carte','go:card','card','var(--brand)')}${rowLink('Par virement','Depuis une autre banque, avec votre RIB','go:rib','doc','var(--brand)')}`),
+ 'lg-next':()=>{const l=S.lg;if(l.step===1){if(!aliasOk(l.tel)||!l.tel)return toast('Numéro','Format attendu : +33 6 12 34 56 78','err');l.step=2;return render();}
+  if(!/^\d{6}$/.test(l.code))return toast('Code','Saisissez les 6 chiffres reçus par SMS.','err');
+  startAuth('Confirmez votre identité',[['Compte','Euro numérique BPCE']],()=>{const keep={dark:S.dark,large:S.large,calm:S.calm};S=funded();Object.assign(S,keep);S.lg=null;stack=[{n:'home'}];toast('Compte retrouvé','Vos soldes en ligne et votre compte courant sont disponibles.','ok');render(true);});},
+ 'fav-manage':()=>favSheet(),
+ fav:el=>{const k=el.dataset.v;if(S.favs.includes(k))S.favs=S.favs.filter(x=>x!==k);else if(S.favs.length<4)S.favs.push(k);favSheet();},
+ 'close-sheet':()=>{closeLayer();render();},
+ tr:el=>{S.tr={from:el.dataset.f,to:el.dataset.t2,amt:''};go('transfer');},
+ 'tr-cc':()=>{S.tr={from:'cc',to:'on',amt:''};go('transfer');},
+ 'transfer-from':el=>{S.tr={from:el.dataset.v,to:'on',amt:''};go('transfer');},
+ 'tr-quick':el=>{S.tr.amt=el.dataset.v;render();},
+ 'tr-info':()=>{const {from:f,to:t}=S.tr;sheet(`<h3 class="t">${RULE(f,t)||'Transférer'}</h3>${kv('Depuis',POCK[f].name)}${kv('Vers',POCK[t].name)}${kv('Plafond En ligne',deu(S.limit))}${kv('Plafond Ce téléphone',deu(S.offLimit))}${kv('Frais','Aucun')}${kv('Délai','Immédiat')}<div class="cap muted">${t==='off'||f==='off'?'L’argent sur ce téléphone s’utilise même sans réseau. Il n’est pas couvert par le complément automatique.':'Les D€ en ligne sont plafonnés. Au-delà, l’excédent revient sur le compte courant.'}</div>${btn('Compris','close-sheet','primary de')}`);},
+ 'tr-max':()=>{S.tr.amt=String(trCalc().max).replace('.',',');render();},
+ 'tr-auth':()=>{const c=trCalc();if(c.err||!(c.a>0))return;const {from:f,to:t}=S.tr,a=c.a;const name=RULE(f,t);
+  startAuth('Confirmez : '+name.toLowerCase(),[['Montant',trUnit()(a)],['Depuis',POCK[f].name,POCK[f].col],['Vers',POCK[t].name,POCK[t].col]],()=>{
+   S[f]=r2(S[f]-a);S[t]=r2(S[t]+a);const L={cc:S.txC,on:S.txD,off:S.txOff};addTx(L[f],mk(name,'Vers '+POCK[t].name,-a));addTx(L[t],mk(name,'Depuis '+POCK[f].name,a));
+   S.last={headline:`${trUnit()(a)} : ${name.toLowerCase()}`,moved:[f,t]};S.tr.amt='';vibrate();go('trOk');});},
+ 'tr-done':()=>{stack.pop();if(stack.length&&cur().n==='transfer')stack.pop();if(!stack.length)stack=[{n:'home'}];render(true);},
+ 'tr-again':()=>{stack.pop();S.tr.amt='';render(true);},
+ 'qr-start':()=>{S.send={amt:'',msg:'',to:'',name:'',pocket:null,qrFirst:true};go('scan');},
+ 'scan-ok':el=>{if(cur().n!=='scan')return;S.send.name=el.dataset.v;S.send.to='';toast('QR code lu',el.dataset.v+' · bénéficiaire vérifié','ok');stack.pop();go(S.send.qrFirst&&!S.send.amt?'amount':'verify');},
+ 'amount-next':()=>{if(S.send.qrFirst&&S.send.name)return go('verify');go('how');},
+ 'card-quick':el=>{S.cardAmt=el.dataset.v;render();},
+ 'soon-card':()=>toast('Autre carte','Saisie sécurisée de carte : écran du partenaire de paiement.'),
+ 'card-go':()=>{const a=parse(S.cardAmt);startAuth('Confirmez l’alimentation par carte',[['Montant',eur(a)],['Carte','Visa •••• 4242'],['Vers','Compte courant','var(--brand)']],()=>{S.cc=r2(S.cc+a);S.funded=true;addTx(S.txC,mk('Alimentation par carte','Visa •••• 4242',a));S.cardAmt='';stack.pop();toast('Compte courant',`+ ${eur(a)} par carte`,'ok');render(true);});},
+ 'wire-b':el=>{S.wire.b=+el.dataset.v;render();},
+ 'wire-go':()=>{const a=parse(S.wire.amt),b=S.benef[S.wire.b];startAuth('Confirmez le virement',[['Montant',eur(a)],['À',esc(b.n)],['IBAN',esc(b.iban)]],()=>{S.cc=r2(S.cc-a);addTx(S.txC,mk(b.n,'Virement instantané',-a));S.wire.amt='';stack.pop();toast('Virement envoyé',`${eur(a)} à ${b.n}`,'ok');render(true);});},
+ 'benef-add':()=>{const n=(document.getElementById('bn').value||'').trim(),i=(document.getElementById('bi').value||'').trim();if(n.length<3||!/^[A-Z]{2}\d{2}/i.test(i.replace(/\s/g,'')))return toast('Bénéficiaire','Saisissez un nom et un IBAN valides (FR76…).','err');S.benef.push({n,iban:i.replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim().slice(0,9)+' •••• '+i.replace(/\s/g,'').slice(-4),ok:true});toast('Bénéficiaire ajouté',`${n} · nom vérifié`,'ok');render();},
+ 'benef-del':el=>{S.benef.splice(+el.dataset.v,1);if(S.wire.b>=S.benef.length)S.wire.b=0;render();},
+ stmt:el=>{S.stmt=el.dataset.v;render();},stmtfmt:el=>{S.stmtFmt=el.dataset.v;render();},
+ 'stmt-go':()=>toast('Relevé prêt',`${S.stmt==='custom'?'Période personnalisée':S.stmt} · ${S.stmtFmt.toUpperCase()} (le téléchargement est simulé dans le prototype)`,'ok'),
+ 'cc-block':()=>{const b=!S.ccBlocked;startAuth(b?'Bloquer le compte courant':'Débloquer le compte courant',[[b?'Effet':'Effet',b?'Virements, alimentations et complément suspendus':'Opérations de nouveau possibles']],()=>{S.ccBlocked=b;toast(b?'Compte bloqué':'Compte débloqué',b?'Vous pouvez le débloquer à tout moment.':'Vos opérations sont de nouveau possibles.',b?'err':'ok');render(true);});},
+ 'closecc-go':()=>startAuth('Confirmez la clôture',[['Compte','Compte courant'],['Solde transféré',eur(S.cc)]],()=>{S.closeOk=false;stack.pop();go('done',{title:'Demande de clôture enregistrée',text:'Votre compte courant sera clôturé dans 30 jours. Vous pouvez annuler la demande jusque-là.',undo:'Annuler la demande'});}),
+ 'done-back':()=>{stack.pop();render(true);},'done-undo':()=>{stack.pop();toast('Demande annulée','Rien n’a été fermé.','ok');render(true);},
+ refund:()=>refundSheet(),
+ 'rf-type':el=>{S.rf.type=el.dataset.v;S._rfDraw();},'rf-why':el=>{S.rf.why=el.dataset.v;S._rfDraw();},
+ 'rf-go':()=>{const t=S._tx;const a=S.rf.type==='all'?Math.abs(t.amt):parse(S.rf.amt);if(!(a>0)||a>Math.abs(t.amt))return toast('Montant','Saisissez un montant entre 0 et '+eur(Math.abs(t.amt)),'err');if(!S.rf.why)return toast('Motif','Choisissez un motif.','err');if(!rfOk())return;t.refund=`Demandé · ${deu(a)}`;closeLayer();render();toast('Demande envoyée',`${t.title} a reçu votre demande de remboursement.`,'ok');},
+ swk:el=>{const p=el.dataset.k.split('.');let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=!o[p[p.length-1]];render();},
+ 'alias-edit2':()=>{S.aliasEdit=true;render();},
+ 'alias-del':()=>startAuth('Supprimer votre alias',[['Alias',esc(S.aliasVal)]],()=>{S.alias=false;S.aliasEdit=false;toast('Alias supprimé','On ne peut plus vous envoyer de D€ avec ce numéro.','ok');render(true);}),
+ 'alias-save':()=>{const v=(document.getElementById('aliasin').value||'').trim();if(!v||!aliasOk(v)){document.getElementById('falias').classList.add('err');document.getElementById('aliash').textContent='Format attendu : +33 6 12 34 56 78';return;}startAuth(S.alias?'Modifier votre alias':'Ajouter un alias',[['Nouvel alias',esc(v)]],()=>{S.alias=true;S.aliasVal=v;S.aliasEdit=false;toast('Alias enregistré',v,'ok');render(true);});},
+ sched:el=>{const d=new Date();d.setMonth(d.getMonth()+1,1);S.sq={pk:el.dataset.pk,mode:el.dataset.m,amt:'',th:'',freq:'month',date:d.toISOString().slice(0,10)};go('schedule');},
+ 'sq-freq':el=>{S.sq.freq=el.dataset.v;render();},
+ 'sq-save':()=>{const q=S.sq;const a=parse(q.amt),th=parse(q.th);if(!(a>0))return toast('Montant','Saisissez un montant.','err');if(q.mode==='seuil'&&!(th>0))return toast('Seuil','Saisissez un seuil.','err');
+  const freq={once:'une fois',week:'chaque semaine',month:'chaque mois'}[q.freq];const dd=new Date(q.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  S.sched.push({id:'S'+(seq++),pk:q.pk,mode:q.mode,label:q.mode==='date'?`${eur(a)} ${freq}`:`Recharger de ${eur(a)}`,sub:q.mode==='date'?`${q.freq==='once'?'Le':'À partir du'} ${dd}`:`Quand le solde passe sous ${eur(th)}`});stack.pop();toast('Transfert programmé','Vous pouvez le supprimer à tout moment.','ok');render(true);},
+ 'sched-del':el=>{S.sched=S.sched.filter(x=>x.id!==el.dataset.v);render();},
+ 'close-all':()=>{S.closeOk=false;go('closede',{scope:'all'});},'close-off':()=>{S.closeOk=false;go('closede',{scope:'off'});},
+ 'closede-go':()=>{const all=cur().p.scope==='all';startAuth('Confirmez la fermeture',[['Compte',all?'Euro numérique (en ligne et hors ligne)':'Euro numérique hors ligne']],()=>{stack.pop();S.closeOk=false;go('done',{title:'Demande de fermeture enregistrée',text:all?'Vos soldes seront versés sur votre compte courant, puis votre compte euro numérique fermé. Dans le prototype, rien n’est fermé pour que la démo continue.':'Votre solde hors ligne sera déchargé puis la fonction fermée. Dans le prototype, rien n’est fermé pour que la démo continue.',undo:'Annuler la demande'});});},
+ 'lost-go':()=>startAuth('Confirmez la déclaration',[['Bloqué',`${eur(S.off)} hors ligne`]],()=>{S.offBlocked=true;stack.pop();toast('Argent hors ligne bloqué','Déclaration enregistrée.','err');render(true);}),
+ 'off-unblock':()=>startAuth('Débloquer la poche hors ligne',[['Téléphone','Retrouvé']],()=>{S.offBlocked=false;toast('Poche hors ligne débloquée','','ok');render(true);}),
+ 'offdisable-go':()=>startAuth('Décharger et désactiver',[['Déchargé vers D€ en ligne',eur(S.off)]],()=>{let a=S.off;const room=r2(S.limit-S.on);const toOn=Math.min(a,room),toCc=r2(a-toOn);S.on=r2(S.on+toOn);S.cc=r2(S.cc+toCc);if(a>0){addTx(S.txOff,mk('Déchargement','Vers En ligne',-a));addTx(S.txD,mk('Depuis Hors ligne','Désactivation de la poche',toOn));}S.off=0;S.offEnabled=false;stack.pop();toast('Poche hors ligne désactivée',toCc>0?`${eur(toCc)} versés sur le compte courant (plafond)`:'Vous pourrez la réactiver plus tard.','ok');render(true);}),
+ 'off-enable':()=>{S.offEnabled=true;toast('Poche hors ligne réactivée','Chargez-la depuis votre D€ en ligne.','ok');render();},
+ lang:el=>{if(el.dataset.v==='en'){toast('English','La version anglaise sera branchée sur les fichiers de traduction. Le prototype reste en français.');}S.lang='fr';render();},
+ np:el=>{const k=el.dataset.k;if(k==='⌫'){S.np.v=S.np.v.slice(0,-1);return render();}if(S.np.v.length<6)S.np.v+=k;render();if(S.np.v.length===6)setTimeout(()=>{if(S.np.step===1){S.np={step:2,v:''};}else{S.np={step:1,v:''};back();toast('Code modifié','Votre nouveau code est actif.','ok');}render();},250);},
+ 'go:pinchange':()=>{S.np={step:1,v:''};go('pinchange');}
+});
+
+function onClick(e){const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;
+ if(a.startsWith('go:'))return go(a.slice(3));if(a.startsWith('root:'))return root(a.slice(5));
+ if(a==='tab')return root(el.dataset.t);if(a==='tx')return go('tx',{id:el.dataset.id,s:el.dataset.s});
+ if(a==='tos'){S.tos[el.dataset.k]=!S.tos[el.dataset.k];return render();}
+ if(a==='sw'){S[el.dataset.k]=!S[el.dataset.k];return render();}
+ if(a==='pin'){const k=el.dataset.k;if(k==='⌫')S.pin=S.pin.slice(0,-1);else if(S.pin.length<6)S.pin+=k;render();if(S.pin.length===6)setTimeout(authDone,250);return;}
+ (A[a]||(()=>{}))(el,e);}
+document.getElementById('app').addEventListener('click',onClick);layer.addEventListener('click',onClick);document.getElementById('demo').addEventListener('click',onClick);
+document.getElementById('app').addEventListener('input',e=>{const k=e.target.dataset.in;if(k&&k.startsWith('sq.')){S.sq[k.slice(3)]=e.target.value;return;}if(k==='cardAmt'){S.cardAmt=e.target.value;const a=parse(S.cardAmt),b=document.getElementById('cardbtn');if(b){b.disabled=!(a>0);b.textContent='Alimenter'+(a>0?' '+eur(a):'');}return;}if(k==='wireAmt'){S.wire.amt=e.target.value;const a=parse(S.wire.amt),err=a>S.cc,b=document.getElementById('wirebtn'),h=document.getElementById('wh');if(b){b.disabled=!(a>0)||err;b.textContent='Envoyer'+(a>0&&!err?' '+eur(a):'');}if(h){h.textContent=err?'Solde insuffisant : '+eur(S.cc)+' disponibles.':'Virement instantané, gratuit';h.parentNode.classList.toggle('err',err);}return;}if(k==='rfAmt'){S.rf.amt=e.target.value;return;}if(k==='form'){S.form[e.target.dataset.k]=e.target.value;const b=document.getElementById('infobtn');if(b)b.disabled=!infoOk();return;}if(k==='alias'){S.aliasVal=e.target.value;const f=document.getElementById('falias');if(f)f.classList.remove('err');return;}if(k==='lgTel'){S.lg.tel=e.target.value;return;}if(k==='lgCode'){S.lg.code=e.target.value;return;}if(k==='tamt'){S.tr.amt=e.target.value;trRefresh();}else if(k==='to'){S.send.to=e.target.value;payeeCheck();}});
+layer.addEventListener('change',e=>{if(e.target.dataset.in==='rfWhy'){S.rf.why=e.target.value;S._rfDraw();}});
+layer.addEventListener('input',e=>{if(e.target.dataset.in==='rfAmt')S.rf.amt=e.target.value;if(e.target.dataset.in==='rfTxt'){S.rf.txt=e.target.value;const b=document.getElementById('rfbtn');if(b)b.disabled=!rfOk();}});
+function render(top){const n=cur().n;const ph=document.getElementById('phone');ph.classList.toggle('dark',!!S.dark);ph.classList.toggle('large',!!S.large);ph.classList.toggle('calm',!!S.calm);document.getElementById('app').innerHTML=(V[n]||V.home)();renderDemo();if(n==='payee')payeeCheck();if(top){const c=document.querySelector('#app .content');if(c)c.scrollTop=0;}}
+render();
+})();
+</script>
+
+</body></html>
